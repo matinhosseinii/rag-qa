@@ -1,5 +1,6 @@
 .env
 .venv/
+.venv-benchmark/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -11,4 +12,8 @@ htmlcov/
 .idea/
 .vscode/
 .DS_Store
+benchmarks/fixtures/*.pdf
+benchmarks/results/
+.cache/docling-models/
+benchmarks/model-artifacts/
 
