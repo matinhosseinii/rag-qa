@@ -1,0 +1,22 @@
+import uvicorn
+from fastapi import FastAPI
+
+from rag.api.routes import router
+from rag.config import get_settings
+from rag.logging import configure_logging
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    application = FastAPI(title=settings.app_name)
+    application.include_router(router)
+    return application
+
+
+app = create_app()
+
+
+def run() -> None:
+    uvicorn.run("rag.main:app", host="0.0.0.0", port=8000)
+

@@ -1,0 +1,90 @@
+services:
+  api:
+    build: .
+    command: rag-api
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    networks:
+      - rag-internal
+      - integration
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    build: .
+    command: rag-worker
+    env_file: .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    networks:
+      - rag-internal
+      - integration
+    restart: unless-stopped
+    stop_grace_period: 10s
+
+  migrate:
+    build: .
+    command: alembic upgrade head
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rag-internal
+    restart: "no"
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${RAG_POSTGRES_DATABASE:?Set RAG_POSTGRES_DATABASE in .env}
+      POSTGRES_USER: ${RAG_POSTGRES_USER:?Set RAG_POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${RAG_POSTGRES_PASSWORD:?Set RAG_POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - rag-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.6
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - rag-internal
+    restart: unless-stopped
+    healthcheck:
+      # Probe Qdrant's documented readiness endpoint using stock-image bash.
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/6333; printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; IFS= read -r response <&3; [[ \"$${response}\" == *\" 200 \"* ]]"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  rag-internal:
+    internal: true
+  integration:
+    external: true
+    name: ${RAG_EXTERNAL_NETWORK:-mock-kb-network}
+
+volumes:
+  postgres-data:
+  qdrant-data:
+

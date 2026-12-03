@@ -1,0 +1,64 @@
+import pytest
+from pydantic import ValidationError
+
+from rag.config import Settings
+
+
+REQUIRED_DATABASE_SETTINGS = {
+    "postgres_host": "db.internal",
+    "postgres_database": "rag",
+    "postgres_user": "rag_user",
+    "postgres_password": "p%40:ss/word",
+}
+
+
+def test_settings_read_prefixed_environment(monkeypatch) -> None:
+    monkeypatch.setenv("RAG_ENVIRONMENT", "test")
+    monkeypatch.setenv("RAG_QDRANT_URL", "http://qdrant.test:6333")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.environment == "test"
+    assert settings.qdrant_url == "http://qdrant.test:6333"
+
+
+def test_database_url_safely_encodes_special_characters() -> None:
+    settings = Settings(_env_file=None, **REQUIRED_DATABASE_SETTINGS)
+
+    assert settings.database_url.password == "p%40:ss/word"
+    assert (
+        settings.database_url.render_as_string(hide_password=False)
+        == "postgresql+psycopg://rag_user:p%2540%3Ass%2Fword@db.internal:5432/rag"
+    )
+
+
+def test_blank_qdrant_api_key_is_normalized_to_none() -> None:
+    settings = Settings(
+        _env_file=None, qdrant_api_key="   ", **REQUIRED_DATABASE_SETTINGS
+    )
+
+    assert settings.qdrant_api_key is None
+
+
+def test_database_configuration_is_required(monkeypatch) -> None:
+    for name in (
+        "RAG_POSTGRES_HOST",
+        "RAG_POSTGRES_DATABASE",
+        "RAG_POSTGRES_USER",
+        "RAG_POSTGRES_PASSWORD",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("timeout", [0, -1])
+def test_invalid_qdrant_timeout_is_rejected(timeout: float) -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            qdrant_timeout_seconds=timeout,
+            **REQUIRED_DATABASE_SETTINGS,
+        )
+
