@@ -1,5 +1,13 @@
 # Secure Confluence RAG
 
+## Parser dependencies
+
+PyMuPDF is the production MVP PDF parser and is installed with the normal
+application dependencies. Docling, PyTorch, torchvision, and their model
+artifacts are benchmark-only dependencies; install them only through the
+separate `benchmark` optional dependency group and CPU-only procedure in
+`benchmarks/pdf_parsers/README.md`.
+
 Commit 1 foundation for an independent FastAPI RAG API, ingestion worker, PostgreSQL persistence, and Qdrant connectivity. Ingestion, retrieval, authentication, embeddings, and generation are intentionally not implemented yet.
 
 Commit 2 adds a backend-only asynchronous Mock KB integration client and verification of short-lived BFF identity assertions. It does not expose integration credentials or add browser-facing authentication endpoints.
@@ -7,6 +15,8 @@ Commit 2 adds a backend-only asynchronous Mock KB integration client and verific
 ## Manual setup
 
 Python 3.12+, PostgreSQL, and Qdrant are required for local development.
+
+Normal runtime and development installation does not include Docling, PyMuPDF, PyTorch, torchvision, CUDA, or NVIDIA packages. Those packages exist only in the optional `benchmark` group.
 
 ```bash
 python3.12 -m venv .venv
@@ -73,6 +83,8 @@ pytest
 ```
 
 The normal suite uses no external services. It checks required configuration and URL escaping, liveness/readiness behavior, database engine/session construction, Qdrant client configuration, and worker shutdown.
+
+The standalone Persian PDF parser benchmark has separate dependencies and preparation instructions in [benchmarks/pdf_parsers/README.md](benchmarks/pdf_parsers/README.md). It requires pre-downloaded Docling artifacts and never enables OCR or runtime model downloads.
 
 To additionally check a dedicated PostgreSQL test database, provide its full test-only URL. This test is explicitly skipped when the variable is absent and fails normally if a configured database cannot be reached:
 

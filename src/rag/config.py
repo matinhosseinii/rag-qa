@@ -7,6 +7,45 @@ from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
+    parsing_pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
+    parsing_pdf_max_pages: int = Field(default=500, ge=1)
+    parsing_pdf_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    parsing_pdf_memory_limit_bytes: int = Field(
+        default=512 * 1024 * 1024, ge=64 * 1024 * 1024
+    )
+    parsing_pdf_max_serialized_result_bytes: int = Field(
+        default=64 * 1024 * 1024, ge=1024
+    )
+    parsing_extracted_text_max_chars: int = Field(default=5_000_000, ge=1)
+    parsing_markdown_max_chars: int = Field(default=5_000_000, ge=1)
+    parsing_markdown_max_ast_tokens: int = Field(default=100_000, ge=1)
+    parsing_markdown_max_nesting_depth: int = Field(default=32, ge=1, le=256)
+    parsing_parsed_max_blocks: int = Field(default=20_000, ge=1)
+    parsing_chunk_max_tokens: int = Field(default=512, ge=16)
+    parsing_chunk_overlap_tokens: int = Field(default=64, ge=0)
+    parsing_chunk_max_chunks: int = Field(default=20_000, ge=1)
+
+    @property
+    def parsing(self):
+        from rag.parsing.config import ParsingSettings
+
+        return ParsingSettings(
+            pdf_max_bytes=self.parsing_pdf_max_bytes,
+            pdf_max_pages=self.parsing_pdf_max_pages,
+            pdf_timeout_seconds=self.parsing_pdf_timeout_seconds,
+            pdf_memory_limit_bytes=self.parsing_pdf_memory_limit_bytes,
+            pdf_max_serialized_result_bytes=(
+                self.parsing_pdf_max_serialized_result_bytes
+            ),
+            extracted_text_max_chars=self.parsing_extracted_text_max_chars,
+            markdown_max_chars=self.parsing_markdown_max_chars,
+            markdown_max_ast_tokens=self.parsing_markdown_max_ast_tokens,
+            markdown_max_nesting_depth=self.parsing_markdown_max_nesting_depth,
+            parsed_max_blocks=self.parsing_parsed_max_blocks,
+            chunk_max_tokens=self.parsing_chunk_max_tokens,
+            chunk_overlap_tokens=self.parsing_chunk_overlap_tokens,
+            chunk_max_chunks=self.parsing_chunk_max_chunks,
+        )
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
