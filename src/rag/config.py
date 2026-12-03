@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -27,6 +28,23 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
     qdrant_timeout_seconds: float = Field(default=5.0, gt=0)
+    mock_kb_base_url: AnyHttpUrl
+    mock_kb_service_token: SecretStr = Field(min_length=32)
+    mock_kb_allow_insecure_http: bool = False
+    mock_kb_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    mock_kb_read_timeout_seconds: float = Field(default=15.0, gt=0)
+    mock_kb_write_timeout_seconds: float = Field(default=5.0, gt=0)
+    mock_kb_pool_timeout_seconds: float = Field(default=5.0, gt=0)
+    mock_kb_request_deadline_seconds: float = Field(default=30.0, gt=0)
+    mock_kb_max_json_bytes: int = Field(default=2 * 1024 * 1024, ge=1)
+    mock_kb_max_markdown_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
+    mock_kb_max_pdf_bytes: int = Field(default=50 * 1024 * 1024, ge=1)
+    identity_jwt_secret: SecretStr = Field(min_length=32)
+    identity_jwt_issuer: str = Field(min_length=1)
+    identity_jwt_audience: str = Field(min_length=1)
+    identity_jwt_algorithm: Literal["HS256"] = "HS256"
+    identity_jwt_leeway_seconds: int = Field(default=5, ge=0, le=60)
+    identity_jwt_max_lifetime_seconds: int = Field(default=60, ge=1, le=60)
 
     @field_validator("qdrant_api_key", mode="before")
     @classmethod
@@ -34,6 +52,16 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @model_validator(mode="after")
+    def require_secure_mock_kb_transport(self) -> "Settings":
+        if self.mock_kb_base_url.scheme == "http" and not (
+            self.environment == "development" and self.mock_kb_allow_insecure_http
+        ):
+            raise ValueError(
+                "Mock KB HTTP requires development environment and explicit opt-in"
+            )
+        return self
 
     @property
     def database_url(self) -> URL:

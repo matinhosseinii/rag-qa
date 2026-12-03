@@ -15,6 +15,7 @@ REQUIRED_DATABASE_SETTINGS = {
 def test_settings_read_prefixed_environment(monkeypatch) -> None:
     monkeypatch.setenv("RAG_ENVIRONMENT", "test")
     monkeypatch.setenv("RAG_QDRANT_URL", "http://qdrant.test:6333")
+    monkeypatch.setenv("RAG_MOCK_KB_BASE_URL", "https://mock-kb.test")
 
     settings = Settings(_env_file=None)
 
@@ -51,6 +52,40 @@ def test_database_configuration_is_required(monkeypatch) -> None:
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_mock_kb_and_identity_secrets_are_required(monkeypatch) -> None:
+    for name in (
+        "RAG_MOCK_KB_BASE_URL",
+        "RAG_MOCK_KB_SERVICE_TOKEN",
+        "RAG_IDENTITY_JWT_SECRET",
+        "RAG_IDENTITY_JWT_ISSUER",
+        "RAG_IDENTITY_JWT_AUDIENCE",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_mock_kb_http_requires_explicit_development_opt_in() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            environment="production",
+            mock_kb_base_url="http://mock-kb.internal",
+            mock_kb_allow_insecure_http=True,
+            **REQUIRED_DATABASE_SETTINGS,
+        )
+
+
+def test_weak_service_token_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            mock_kb_service_token="too-short",
+            **REQUIRED_DATABASE_SETTINGS,
+        )
 
 
 @pytest.mark.parametrize("timeout", [0, -1])

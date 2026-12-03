@@ -2,6 +2,8 @@
 
 Commit 1 foundation for an independent FastAPI RAG API, ingestion worker, PostgreSQL persistence, and Qdrant connectivity. Ingestion, retrieval, authentication, embeddings, and generation are intentionally not implemented yet.
 
+Commit 2 adds a backend-only asynchronous Mock KB integration client and verification of short-lived BFF identity assertions. It does not expose integration credentials or add browser-facing authentication endpoints.
+
 ## Manual setup
 
 Python 3.12+, PostgreSQL, and Qdrant are required for local development.
@@ -15,6 +17,12 @@ cp .env.example .env
 ```
 
 Edit `.env` and replace the placeholder password. The `RAG_POSTGRES_*` variables are the single source of database configuration for both the application and Compose. For processes running outside Compose, set `RAG_POSTGRES_HOST` and `RAG_QDRANT_URL` to hosts reachable from your machine (normally `localhost`). Passwords may contain URL-special characters such as `%`, `@`, `/`, or `:`; the application constructs and escapes the SQLAlchemy URL.
+
+Also replace `RAG_MOCK_KB_SERVICE_TOKEN` and `RAG_IDENTITY_JWT_SECRET` with independently generated secrets. The Mock KB client sends the service token only as a backend `Authorization: Bearer` header. HTTPS is required unless `RAG_MOCK_KB_ALLOW_INSECURE_HTTP=true` is explicitly set in the `development` environment.
+
+The local MVP identity assertion algorithm is fixed to HS256; both backends must share the JWT secret and agree on issuer and audience. Assertions must include `sub`, `iss`, `aud`, `exp`, `iat`, and `jti`, may live for at most 60 seconds, and must use a UUID subject. Only the verified UUID subject is retained. The MVP supports one active HS256 key, so rotation currently requires a coordinated configuration change and service restart. `jti` is validated as required but single-use replay tracking is deferred; a captured assertion can be reused until its short expiration.
+
+Mock KB JSON, Markdown, and PDF response sizes and all HTTP timeout phases are bounded through the corresponding `RAG_MOCK_KB_*` settings. The client preserves document metadata and raw content but performs no parsing or ingestion in this milestone.
 
 ## Migrations
 
