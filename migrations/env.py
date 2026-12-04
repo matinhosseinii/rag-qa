@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, pool
 
 from rag.config import get_settings
 from rag.db import Base
+from rag import index_models  # noqa: F401 - register migration metadata
 
 config = context.config
 if config.config_file_name is not None:

@@ -8,7 +8,9 @@ artifacts are benchmark-only dependencies; install them only through the
 separate `benchmark` optional dependency group and CPU-only procedure in
 `benchmarks/pdf_parsers/README.md`.
 
-Commit 1 foundation for an independent FastAPI RAG API, ingestion worker, PostgreSQL persistence, and Qdrant connectivity. Ingestion, retrieval, authentication, embeddings, and generation are intentionally not implemented yet.
+Commit 4 adds OpenRouter embeddings, immutable versioned Qdrant generations,
+PostgreSQL lifecycle state, and checkpoint/replay initial ingestion. See
+[docs/initial-ingestion.md](docs/initial-ingestion.md) for provisioning and recovery.
 
 Commit 2 adds a backend-only asynchronous Mock KB integration client and verification of short-lived BFF identity assertions. It does not expose integration credentials or add browser-facing authentication endpoints.
 
@@ -16,7 +18,16 @@ Commit 2 adds a backend-only asynchronous Mock KB integration client and verific
 
 Python 3.12+, PostgreSQL, and Qdrant are required for local development.
 
-Normal runtime and development installation does not include Docling, PyMuPDF, PyTorch, torchvision, CUDA, or NVIDIA packages. Those packages exist only in the optional `benchmark` group.
+The Qdrant compatibility baseline is server `1.12.6` with Python client
+`1.12.1`. Commit 4 uses only the 1.12 client surface: named dense vectors,
+collection inspection/creation, keyword payload indexes, point upserts,
+filter/count/scroll verification, and filter-based deletion. Changing the Python
+client does not require recreating collections or modifying the
+`rag-qa-1_qdrant-data` volume. The Compose server image remains pinned separately.
+
+Normal runtime embeddings use HTTPX and require no PyTorch, CUDA, local model,
+or model-volume setup. Docling and its heavyweight dependencies remain confined
+to the independent `benchmark` optional group.
 
 ```bash
 python3.12 -m venv .venv
@@ -28,11 +39,16 @@ cp .env.example .env
 
 Edit `.env` and replace the placeholder password. The `RAG_POSTGRES_*` variables are the single source of database configuration for both the application and Compose. For processes running outside Compose, set `RAG_POSTGRES_HOST` and `RAG_QDRANT_URL` to hosts reachable from your machine (normally `localhost`). Passwords may contain URL-special characters such as `%`, `@`, `/`, or `:`; the application constructs and escapes the SQLAlchemy URL.
 
+Set `RAG_OPENROUTER_API_KEY`, then verify the configured embedding model's
+current price, availability, dimensions, and limits in OpenRouter before starting
+ingestion. A `:free` suffix is an explicit selection, not a guarantee of continued
+zero cost or availability. The worker never falls back to another model.
+
 Also replace `RAG_MOCK_KB_SERVICE_TOKEN` and `RAG_IDENTITY_JWT_SECRET` with independently generated secrets. The Mock KB client sends the service token only as a backend `Authorization: Bearer` header. HTTPS is required unless `RAG_MOCK_KB_ALLOW_INSECURE_HTTP=true` is explicitly set in the `development` environment.
 
 The local MVP identity assertion algorithm is fixed to HS256; both backends must share the JWT secret and agree on issuer and audience. Assertions must include `sub`, `iss`, `aud`, `exp`, `iat`, and `jti`, may live for at most 60 seconds, and must use a UUID subject. Only the verified UUID subject is retained. The MVP supports one active HS256 key, so rotation currently requires a coordinated configuration change and service restart. `jti` is validated as required but single-use replay tracking is deferred; a captured assertion can be reused until its short expiration.
 
-Mock KB JSON, Markdown, and PDF response sizes and all HTTP timeout phases are bounded through the corresponding `RAG_MOCK_KB_*` settings. The client preserves document metadata and raw content but performs no parsing or ingestion in this milestone.
+Mock KB JSON, Markdown, and PDF response sizes and all HTTP timeout phases are bounded through the corresponding `RAG_MOCK_KB_*` settings. The ingestion worker passes fetched content directly to the existing parsers and stores document bodies only in the versioned Qdrant chunk payloads, not PostgreSQL.
 
 ## Migrations
 
@@ -41,6 +57,9 @@ Apply the empty baseline after PostgreSQL is available and before starting the s
 ```bash
 alembic upgrade head
 ```
+
+Start initial ingestion with `rag-worker`. It is restart-safe and never advances
+past a failed change event. No Mock KB database or object store access is used.
 
 ## Run locally
 

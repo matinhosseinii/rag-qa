@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     parsing_pdf_max_pages: int = Field(default=500, ge=1)
     parsing_pdf_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     parsing_pdf_memory_limit_bytes: int = Field(
-        default=512 * 1024 * 1024, ge=64 * 1024 * 1024
+        default=1024 * 1024 * 1024, ge=64 * 1024 * 1024
     )
     parsing_pdf_max_serialized_result_bytes: int = Field(
         default=64 * 1024 * 1024, ge=1024
@@ -67,6 +67,44 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
     qdrant_timeout_seconds: float = Field(default=5.0, gt=0)
+    qdrant_collection: str = Field(default="rag_chunks", pattern=r"^[A-Za-z0-9_-]+$")
+    qdrant_upsert_batch_size: int = Field(default=64, ge=1, le=1000)
+    embedding_provider: Literal["openrouter"] = "openrouter"
+    embedding_model: str = Field(
+        default="nvidia/nemotron-3.5-embed-1b:free", min_length=1
+    )
+    embedding_response_model: str = Field(
+        default="nvidia/nemotron-3.5-embed-1b", min_length=1
+    )
+    embedding_dimensions: int = Field(default=2048, ge=1)
+    embedding_distance: Literal["cosine"] = "cosine"
+    embedding_model_max_input_tokens: int = Field(default=32_768, ge=1)
+    embedding_max_input_characters: int = Field(default=16_000, ge=1)
+    embedding_max_batch_characters: int = Field(default=64_000, ge=1)
+    embedding_max_request_bytes: int = Field(default=262_144, ge=1)
+    embedding_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1)
+    embedding_batch_size: int = Field(default=32, ge=1, le=256)
+    embedding_document_prefix: str = ""
+    embedding_query_prefix: str = ""
+    embedding_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    embedding_read_timeout_seconds: float = Field(default=30.0, gt=0)
+    embedding_write_timeout_seconds: float = Field(default=10.0, gt=0)
+    embedding_pool_timeout_seconds: float = Field(default=5.0, gt=0)
+    embedding_request_deadline_seconds: float = Field(default=45.0, gt=0)
+    embedding_rate_limit_max_retries: int = Field(default=4, ge=0, le=20)
+    embedding_rate_limit_base_delay_seconds: float = Field(default=1.0, gt=0)
+    embedding_rate_limit_max_delay_seconds: float = Field(default=30.0, gt=0)
+    embedding_rate_limit_max_cumulative_wait_seconds: float = Field(
+        default=120.0, ge=0
+    )
+    embedding_rate_limit_jitter_ratio: float = Field(default=0.25, ge=0, le=1)
+    embedding_min_request_interval_seconds: float = Field(default=0.0, ge=0)
+    openrouter_base_url: AnyHttpUrl = "https://openrouter.ai/api/v1/"
+    openrouter_api_key: SecretStr = Field(min_length=20)
+    ingestion_document_page_size: int = Field(default=100, ge=1, le=100)
+    ingestion_change_page_size: int = Field(default=500, ge=1, le=500)
+    ingestion_poll_seconds: float = Field(default=30.0, gt=0)
+    ingestion_cleanup_obsolete_generations: bool = True
     mock_kb_base_url: AnyHttpUrl
     mock_kb_service_token: SecretStr = Field(min_length=32)
     mock_kb_allow_insecure_http: bool = False
@@ -99,6 +137,19 @@ class Settings(BaseSettings):
         ):
             raise ValueError(
                 "Mock KB HTTP requires development environment and explicit opt-in"
+            )
+        if self.openrouter_base_url.scheme != "https":
+            raise ValueError("OpenRouter requires HTTPS")
+        if self.embedding_max_batch_characters < self.embedding_max_input_characters:
+            raise ValueError(
+                "embedding batch character limit cannot be smaller than input limit"
+            )
+        if (
+            self.embedding_rate_limit_max_delay_seconds
+            < self.embedding_rate_limit_base_delay_seconds
+        ):
+            raise ValueError(
+                "embedding rate-limit maximum delay cannot be smaller than base delay"
             )
         return self
 

@@ -13,7 +13,7 @@ class ParsingSettings(BaseModel):
     pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
     pdf_max_pages: int = Field(default=500, ge=1)
     pdf_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
-    pdf_memory_limit_bytes: int = Field(default=512 * 1024 * 1024, ge=64 * 1024 * 1024)
+    pdf_memory_limit_bytes: int = Field(default=1024 * 1024 * 1024, ge=64 * 1024 * 1024)
     pdf_max_serialized_result_bytes: int = Field(
         default=64 * 1024 * 1024, ge=1024
     )

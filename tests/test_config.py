@@ -97,3 +97,31 @@ def test_invalid_qdrant_timeout_is_rejected(timeout: float) -> None:
             **REQUIRED_DATABASE_SETTINGS,
         )
 
+
+def test_openrouter_requires_https() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            openrouter_base_url="http://openrouter.test/api/v1/",
+            **REQUIRED_DATABASE_SETTINGS,
+        )
+
+
+def test_ingestion_reliability_defaults_are_bounded() -> None:
+    settings = Settings(_env_file=None, **REQUIRED_DATABASE_SETTINGS)
+
+    assert settings.parsing_pdf_memory_limit_bytes == 1024 * 1024 * 1024
+    assert settings.embedding_rate_limit_max_retries == 4
+    assert settings.embedding_rate_limit_max_cumulative_wait_seconds == 120
+    assert settings.embedding_min_request_interval_seconds == 0
+
+
+def test_rate_limit_backoff_configuration_is_validated() -> None:
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            embedding_rate_limit_base_delay_seconds=10,
+            embedding_rate_limit_max_delay_seconds=5,
+            **REQUIRED_DATABASE_SETTINGS,
+        )
+

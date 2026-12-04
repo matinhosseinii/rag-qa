@@ -14,6 +14,7 @@ TEST_SETTINGS = {
     "RAG_IDENTITY_JWT_SECRET": "test-identity-secret-at-least-32-characters",
     "RAG_IDENTITY_JWT_ISSUER": "mock-kb-bff",
     "RAG_IDENTITY_JWT_AUDIENCE": "secure-rag",
+    "RAG_OPENROUTER_API_KEY": "sk-or-v1-test-key-at-least-twenty-characters",
 }
 
 for name, value in TEST_SETTINGS.items():

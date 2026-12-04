@@ -52,7 +52,7 @@ chunker construction:
 | `RAG_PARSING_PDF_MAX_BYTES` | `26214400` | Reject large PDF bodies before opening |
 | `RAG_PARSING_PDF_MAX_PAGES` | `500` | Bound PDF traversal |
 | `RAG_PARSING_PDF_TIMEOUT_SECONDS` | `30` | Parent-enforced subprocess deadline |
-| `RAG_PARSING_PDF_MEMORY_LIMIT_BYTES` | `536870912` | Worker address-space limit |
+| `RAG_PARSING_PDF_MEMORY_LIMIT_BYTES` | `1073741824` | Isolated parser subprocess address-space limit |
 | `RAG_PARSING_PDF_MAX_SERIALIZED_RESULT_BYTES` | `67108864` | Bound worker response transfer |
 | `RAG_PARSING_EXTRACTED_TEXT_MAX_CHARS` | `5000000` | Bound decompressed PDF text |
 | `RAG_PARSING_MARKDOWN_MAX_CHARS` | `5000000` | Bound Markdown parsing input |

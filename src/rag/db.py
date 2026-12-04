@@ -7,7 +7,7 @@ from rag.config import Settings, get_settings
 
 
 class Base(DeclarativeBase):
-    """Base class reserved for future persistence models."""
+    pass
 
 
 def create_database_engine(settings: Settings | None = None) -> Engine:
