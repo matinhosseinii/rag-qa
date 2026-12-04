@@ -120,6 +120,24 @@ class Settings(BaseSettings):
     search_rrf_constant: int = Field(default=60, ge=1, le=1000)
     search_deadline_seconds: float = Field(default=20, gt=0, le=120)
     search_permission_batch_size: int = Field(default=100, ge=1, le=100)
+    generation_provider: Literal["openrouter"] = "openrouter"
+    generation_model: str = Field(default="baidu/ernie-5.5-flash-preview:free", pattern=r"^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free$")
+    generation_response_model: str | None = None
+    generation_connect_timeout_seconds: float = Field(default=15, ge=15, le=120)
+    generation_read_timeout_seconds: float = Field(default=75, gt=0, le=120)
+    generation_write_timeout_seconds: float = Field(default=15, gt=0, le=120)
+    generation_pool_timeout_seconds: float = Field(default=5, gt=0, le=120)
+    generation_request_deadline_seconds: float = Field(default=90, gt=0, le=120)
+    qa_deadline_seconds: float = Field(default=120, gt=0, le=120)
+    qa_final_check_reserve_seconds: float = Field(default=15, gt=0, le=60)
+    generation_max_context_chunks: int = Field(default=5, ge=1, le=5)
+    generation_max_context_characters: int = Field(default=12000, ge=1, le=12000)
+    generation_max_output_tokens: int = Field(default=2000, ge=1, le=2000)
+    generation_max_response_bytes: int = Field(default=65536, ge=1024, le=262144)
+    generation_malformed_max_retries: int = Field(default=1, ge=0, le=1)
+    generation_rate_limit_max_retries: int = Field(default=1, ge=0, le=3)
+    generation_rate_limit_max_wait_seconds: float = Field(default=5, ge=0, le=30)
+    generation_require_zdr: bool = False
     mock_kb_base_url: AnyHttpUrl
     mock_kb_service_token: SecretStr = Field(min_length=32)
     mock_kb_allow_insecure_http: bool = False
@@ -167,6 +185,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_secure_mock_kb_transport(self) -> "Settings":
+        if self.qa_final_check_reserve_seconds >= self.qa_deadline_seconds:
+            raise ValueError("QA authorization reserve must be below the QA deadline")
         if self.search_default_top_k > self.search_max_top_k:
             raise ValueError("Search default top-K exceeds maximum")
         if self.search_max_top_k > min(self.search_dense_candidates, self.search_sparse_candidates):

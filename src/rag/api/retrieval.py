@@ -13,7 +13,7 @@ bearer = HTTPBearer(auto_error=False)
 MAX_BODY_BYTES = 32 * 1024  # Includes JSON escaping of a 2,000-character query.
 
 
-async def _parse(request: Request, settings: Settings) -> SearchRequest:
+async def parse_search_request(request: Request, settings: Settings) -> SearchRequest:
     try:
         body = bytearray()
         async for part in request.stream():
@@ -32,6 +32,16 @@ async def _parse(request: Request, settings: Settings) -> SearchRequest:
         raise HTTPException(422, "Invalid search request") from None
 
 
+def verify_search_identity(request, credentials, settings):
+    try:
+        if credentials is None or len(request.headers.getlist("authorization")) != 1:
+            raise IdentityVerificationError()
+        return IdentityVerifier(settings).verify(credentials.credentials)
+    except IdentityVerificationError:
+        raise HTTPException(401, "Invalid identity assertion",
+                            headers={"WWW-Authenticate": "Bearer"}) from None
+
+
 @router.post(
     "/search", response_model=SearchResponse,
     openapi_extra={"requestBody": {"required": True, "content": {
@@ -44,19 +54,12 @@ async def search_route(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> SearchResponse:
-    try:
-        if credentials is None or len(request.headers.getlist("authorization")) != 1:
-            raise IdentityVerificationError()
-        identity = IdentityVerifier(settings).verify(credentials.credentials)
-    except IdentityVerificationError:
-        raise HTTPException(401, "Invalid identity assertion",
-                            headers={"WWW-Authenticate": "Bearer"}) from None
-
+    identity = verify_search_identity(request, credentials, settings)
     try:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + settings.search_deadline_seconds
         async with asyncio.timeout_at(deadline):
-            parsed = await _parse(request, settings)
+            parsed = await parse_search_request(request, settings)
             result = await search(settings, parsed, identity.user_id)
             if loop.time() >= deadline:
                 raise TimeoutError

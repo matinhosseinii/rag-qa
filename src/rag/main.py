@@ -1,6 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 
+from rag.api.qa import router as qa_router
 from rag.api.retrieval import router as retrieval_router
 from rag.api.routes import router
 from rag.api.webhooks import router as webhook_router
@@ -15,6 +16,7 @@ def create_app() -> FastAPI:
     application.include_router(router)
     application.include_router(webhook_router)
     application.include_router(retrieval_router)
+    application.include_router(qa_router)
     return application
 
 

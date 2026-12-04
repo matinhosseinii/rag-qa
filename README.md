@@ -5,6 +5,8 @@ collection migration. See [the hybrid index migration runbook](docs/hybrid-index
 before starting a routing-aware worker against an existing dense index.
 The [internal search API](docs/retrieval-search.md) documents authenticated
 dense, sparse, and hybrid retrieval and its authorization checks.
+The [grounded QA guide](docs/grounded-generation.md) covers single-turn
+generation, citations, abstention, and synthetic-only provider use.
 
 ## Parser dependencies
 

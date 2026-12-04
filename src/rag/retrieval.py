@@ -3,6 +3,7 @@
 import asyncio
 import math
 from collections.abc import Callable
+from dataclasses import dataclass
 from threading import Event
 from typing import Annotated, Literal
 from uuid import UUID
@@ -94,6 +95,19 @@ class Evidence(CandidateIdentity):
     text: Annotated[str, StringConstraints(strict=True, min_length=1, max_length=100_000)]
     heading_path: list[Annotated[str, StringConstraints(strict=True)]]
     pdf_pages: list[Annotated[int, Field(strict=True, ge=1)]]
+
+
+@dataclass(frozen=True)
+class AuthorizedChunk:
+    identity: CandidateIdentity
+    hit: SearchHit
+
+
+@dataclass(frozen=True)
+class AuthorizedEvidence:
+    baseline: tuple[str, int, UUID, int]
+    fingerprint: str
+    chunks: tuple[AuthorizedChunk, ...]
 
 
 def _identity(point) -> CandidateIdentity:
@@ -262,7 +276,7 @@ async def _authorize(kb, user_id, candidates, batch_size):
     return {item for item in candidates if item.key in allowed}
 
 
-async def search(settings: Settings, request: SearchRequest, user_id: UUID) -> SearchResponse:
+async def retrieve_evidence(settings: Settings, request: SearchRequest, user_id: UUID) -> AuthorizedEvidence:
     fingerprint = embedding_identity(settings).fingerprint
     baseline, _ = await asyncio.to_thread(_snapshot, settings, fingerprint)
     collection = baseline[0]
@@ -326,12 +340,32 @@ async def search(settings: Settings, request: SearchRequest, user_id: UUID) -> S
         metadata = active[item]
         title = metadata.get("title") if item.document_type == DocumentType.PAGE else None
         filename = metadata.get("filename") if item.document_type == DocumentType.ATTACHMENT else None
-        results.append(SearchHit(
+        results.append(AuthorizedChunk(item, SearchHit(
             document_type=item.document_type, document_id=item.document_id, chunk_id=item.chunk_id,
             text=chunk.text, heading_path=chunk.heading_path,
             title=title if isinstance(title, str) else None,
             filename=filename if isinstance(filename, str) else None,
             page_number=chunk.pdf_pages[0] if len(chunk.pdf_pages) == 1 else None,
             page_numbers=chunk.pdf_pages if len(chunk.pdf_pages) > 1 else None,
-        ))
-    return SearchResponse(mode=request.mode, results=results)
+        )))
+    return AuthorizedEvidence(baseline, fingerprint, tuple(results))
+
+
+async def search(settings: Settings, request: SearchRequest, user_id: UUID) -> SearchResponse:
+    evidence = await retrieve_evidence(settings, request, user_id)
+    return SearchResponse(mode=request.mode, results=[chunk.hit for chunk in evidence.chunks])
+
+
+async def revalidate_evidence(settings: Settings, user_id: UUID, evidence: AuthorizedEvidence) -> None:
+    candidates = {chunk.identity for chunk in evidence.chunks}
+    try:
+        async with MockKBClient(settings) as kb:
+            await _check_user(kb, user_id)
+            allowed = await _authorize(kb, user_id, candidates, settings.search_permission_batch_size)
+    except SearchUserDenied:
+        raise SearchUnavailable("evidence authorization changed") from None
+    if allowed != candidates:
+        raise SearchUnavailable("evidence authorization changed")
+    current, active = await asyncio.to_thread(_snapshot, settings, evidence.fingerprint, candidates)
+    if current != evidence.baseline or set(active) != candidates:
+        raise SearchUnavailable("evidence consistency changed")

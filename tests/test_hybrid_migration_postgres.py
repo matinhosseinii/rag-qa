@@ -2,6 +2,7 @@
 
 import os
 import json
+import asyncio
 from contextlib import ExitStack
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
@@ -440,6 +441,36 @@ async def test_live_permissions_and_generation_trimming_on_scratch_index(resourc
             if user == hr:
                 assert result.results[0].page_number == 7
                 assert result.results[0].filename == "hr.pdf"
+        from rag import qa
+        from rag.generation import OpenRouterGeneration
+
+        revoke_during_generation = False
+
+        def fake_generation(request):
+            payload = json.loads(request.content)
+            records = json.loads(payload["messages"][1]["content"])["evidence"]
+            assert records == [{"id": "E1", "text": legacy_payload["text"]}]
+            if revoke_during_generation:
+                permissions[str(engineering)] = None
+            return httpx.Response(200, json={"choices": [{
+                "finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps({
+                    "status": "answered", "statements": [{"text": "کد HTTP_429", "evidence_ids": ["E1"]}],
+                })},
+            }]})
+
+        async with httpx.AsyncClient(
+            base_url=str(settings.openrouter_base_url), transport=httpx.MockTransport(fake_generation),
+        ) as generation_http:
+            monkeypatch.setattr(qa, "OpenRouterGeneration",
+                                lambda settings: OpenRouterGeneration(settings, client=generation_http))
+            generated = await qa.ask(settings, query, engineering,
+                                     asyncio.get_running_loop().time() + settings.qa_deadline_seconds)
+            assert [citation.document_id for citation in generated.citations] == [engineering_doc]
+            revoke_during_generation = True
+            with pytest.raises(retrieval.SearchUnavailable):
+                await qa.ask(settings, query, engineering,
+                             asyncio.get_running_loop().time() + settings.qa_deadline_seconds)
+            permissions[str(engineering)] = str(engineering_doc)
         permissions[str(hr)] = None
         assert (await retrieval.search(settings, query, hr)).results == []
         outage = True
