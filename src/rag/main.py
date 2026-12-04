@@ -1,6 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 
+from rag.api.conversations import admin_router, router as conversation_router
 from rag.api.qa import router as qa_router
 from rag.api.retrieval import router as retrieval_router
 from rag.api.routes import router
@@ -17,6 +18,8 @@ def create_app() -> FastAPI:
     application.include_router(webhook_router)
     application.include_router(retrieval_router)
     application.include_router(qa_router)
+    application.include_router(conversation_router)
+    application.include_router(admin_router)
     return application
 
 
@@ -25,4 +28,3 @@ app = create_app()
 
 def run() -> None:
     uvicorn.run("rag.main:app", host="0.0.0.0", port=8000)
-

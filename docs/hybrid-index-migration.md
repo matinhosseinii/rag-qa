@@ -108,7 +108,7 @@ pytest tests/test_hybrid_migration_postgres.py
 ```
 
 The integration fixture requires `public.alembic_version` in `rag_test` to
-contain revision `20261204_0005` before it creates any fixtures. Apply that
+contain revision `20261204_0005` or `20261204_0006` before it creates any fixtures. Apply that
 revision separately to the dedicated test database, with explicit test-only
 PostgreSQL host, port, credentials, and database settings. Each test uses a
 scratch PostgreSQL schema and newly created Qdrant collections.

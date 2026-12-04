@@ -138,6 +138,7 @@ class Settings(BaseSettings):
     generation_rate_limit_max_retries: int = Field(default=1, ge=0, le=3)
     generation_rate_limit_max_wait_seconds: float = Field(default=5, ge=0, le=30)
     generation_require_zdr: bool = False
+    conversation_retention_days: int = Field(default=30, ge=1, le=365)
     mock_kb_base_url: AnyHttpUrl
     mock_kb_service_token: SecretStr = Field(min_length=32)
     mock_kb_allow_insecure_http: bool = False

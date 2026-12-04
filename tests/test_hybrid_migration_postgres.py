@@ -131,8 +131,8 @@ def resources(monkeypatch):
             version_table = connection.scalar(text("SELECT to_regclass('public.alembic_version')"))
             if version_table is None or connection.scalars(
                 text("SELECT version_num FROM public.alembic_version")
-            ).all() != [REVISION]:
-                pytest.fail(f"rag_test must be migrated to {REVISION}")
+            ).all() not in ([REVISION], ["20261204_0006"]):
+                pytest.fail(f"rag_test must be migrated to {REVISION} or 20261204_0006")
 
         raw_client = QdrantClient(url=qdrant, trust_env=False)
         cleanup.callback(raw_client.close)

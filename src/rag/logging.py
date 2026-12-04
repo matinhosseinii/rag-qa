@@ -7,7 +7,8 @@ class RetrievalAccessFilter(logging.Filter):
         args = record.args
         if isinstance(args, tuple) and len(args) == 5 and isinstance(args[2], str):
             path = args[2].partition("?")[0]
-            if path.rstrip("/").endswith(("/api/v1/retrieval/search", "/api/v1/qa/ask")):
+            if (path.rstrip("/").endswith(("/api/v1/retrieval/search", "/api/v1/qa/ask"))
+                    or "/api/v1/conversations" in path or "/api/v1/admin/conversations" in path):
                 record.args = (*args[:2], path, *args[3:])
         return True
 

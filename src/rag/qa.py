@@ -129,12 +129,18 @@ def _retry_delay(value: str | None, retries: int) -> float:
 
 
 async def ask(settings: Settings, request: SearchRequest, user_id: UUID, deadline: float) -> QAResponse:
+    response, _ = await ask_with_manifest(settings, request, user_id, deadline)
+    return response
+
+
+async def ask_with_manifest(settings: Settings, request: SearchRequest, user_id: UUID, deadline: float,
+                            *, recheck_context=None):
     loop = asyncio.get_running_loop()
     generation_cutoff = deadline - settings.qa_final_check_reserve_seconds
     async with asyncio.timeout_at(generation_cutoff):
         evidence = select_evidence(settings, await retrieve_evidence(settings, request, user_id))
         if not evidence.chunks:
-            return _abstain(request.query, "system")
+            return _abstain(request.query, "system"), {}
         manifest = {f"E{i}": chunk for i, chunk in enumerate(evidence.chunks, 1)}
         records = [{"id": label, "text": chunk.hit.text} for label, chunk in manifest.items()]
         malformed = rate_retries = 0
@@ -142,6 +148,8 @@ async def ask(settings: Settings, request: SearchRequest, user_id: UUID, deadlin
         async with OpenRouterGeneration(settings) as provider:
             while True:
                 await revalidate_evidence(settings, user_id, evidence)
+                if recheck_context is not None:
+                    await recheck_context()
                 if loop.time() >= generation_cutoff:
                     raise TimeoutError
                 try:
@@ -164,4 +172,6 @@ async def ask(settings: Settings, request: SearchRequest, user_id: UUID, deadlin
                     logger.info("qa_generation_retry category=rate_limit")
                     await asyncio.sleep(delay)
     await revalidate_evidence(settings, user_id, evidence)
-    return result
+    if recheck_context is not None:
+        await recheck_context()
+    return result, manifest
