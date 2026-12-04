@@ -33,7 +33,8 @@ services:
       - rag-internal
       - integration
     restart: unless-stopped
-    stop_grace_period: 10s
+    # Allows an in-flight event to reach its PostgreSQL checkpoint boundary.
+    stop_grace_period: 30s
 
   migrate:
     build: .

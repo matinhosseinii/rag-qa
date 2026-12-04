@@ -11,6 +11,7 @@ TEST_SETTINGS = {
     "RAG_MOCK_KB_BASE_URL": "http://mock-kb.test",
     "RAG_MOCK_KB_SERVICE_TOKEN": "test-service-token-at-least-32-characters",
     "RAG_MOCK_KB_ALLOW_INSECURE_HTTP": "true",
+    "RAG_MOCK_KB_WEBHOOK_SIGNING_SECRETS": "test-webhook-secret-at-least-32-characters",
     "RAG_IDENTITY_JWT_SECRET": "test-identity-secret-at-least-32-characters",
     "RAG_IDENTITY_JWT_ISSUER": "mock-kb-bff",
     "RAG_IDENTITY_JWT_AUDIENCE": "secure-rag",

@@ -41,11 +41,11 @@ document, and replays changes after the checkpoint. The OpenRouter adapter makes
 exactly one HTTP attempt. The ingestion orchestrator retries only typed HTTP 429
 rate limits, using a valid `Retry-After` delay when present or bounded exponential
 backoff with jitter otherwise. Retry count and cumulative waiting are capped.
-Authentication failures, invalid inputs, timeouts, unavailable providers,
-malformed responses, model mismatches, dimension mismatches, and partial batches
-are never retried. Exhausted rate limits fail the inactive generation with the
-safe `embedding_rate_limit_exhausted` code and pause the worker; no fallback model
-or provider is selected.
+The continuous worker applies bounded synchronization retries to provider
+timeouts and unavailability. Authentication, input, and response validation
+failures pause the worker until restart. Exhausted rate limits leave the
+generation inactive with the safe `embedding_rate_limit_exhausted` code and
+defer the next synchronization attempt to the periodic interval.
 
 `RAG_EMBEDDING_MIN_REQUEST_INTERVAL_SECONDS` optionally paces requests when an
 observed provider limit justifies doing so; its zero default adds no delay. The
@@ -60,9 +60,10 @@ what prevents the scan cursor from skipping failed work.
 
 Replay completes only after an empty change-feed page whose `next_after` and
 `checkpoint` equal the last durably processed sequence. Sequence numbers may have
-valid gaps, but duplicate or backward progress fails closed. A restart performs
-one bounded reconciliation from the durable checkpoint; it does not add polling
-or webhooks.
+valid gaps, but duplicate or backward progress fails closed. Restarts and later
+synchronization passes reconcile from the durable checkpoint. Signed webhooks
+provide durable low-latency wake-ups, while periodic polling recovers missed
+notifications.
 
 Document update and permission events preserve the existing fail-closed
 invalidation behavior. Immediately before activation, authoritative Mock KB
@@ -112,6 +113,6 @@ ready generations have a different fingerprint and are reindexed rather than reu
 
 No exact OpenRouter tokenizer is bundled, and Persian retrieval quality for the
 selected model is unverified. Free-tier capacity may disappear or rate-limit
-ingestion. This milestone implements bootstrap scan/replay only; webhooks remain
-Commit 5, sparse retrieval remains Commit 6, and answer generation remains Commit
-7. PDF OCR remains disabled.
+ingestion. Continuous webhook-driven synchronization is described in
+`docs/synchronization.md`; sparse retrieval remains Commit 6 and answer generation
+remains Commit 7. PDF OCR remains disabled.

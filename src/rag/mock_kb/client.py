@@ -333,9 +333,9 @@ class MockKBClient:
             raise MockKBNotFoundError("Mock KB resource was not found")
         if status in {400, 409, 422}:
             raise MockKBValidationError("Mock KB rejected the request")
-        if status == 429 or status >= 500:
+        if status in {408, 429} or 500 <= status < 600:
             raise MockKBServiceUnavailableError("Mock KB is unavailable")
-        raise MockKBServiceUnavailableError(
+        raise MockKBValidationError(
             f"Mock KB returned unexpected HTTP status {status}"
         )
 

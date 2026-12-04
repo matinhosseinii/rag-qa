@@ -1,8 +1,10 @@
+import json
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings.sources import NoDecode
 from sqlalchemy import URL
 
 
@@ -104,6 +106,10 @@ class Settings(BaseSettings):
     ingestion_document_page_size: int = Field(default=100, ge=1, le=100)
     ingestion_change_page_size: int = Field(default=500, ge=1, le=500)
     ingestion_poll_seconds: float = Field(default=30.0, gt=0)
+    ingestion_wakeup_poll_seconds: float = Field(default=1.0, gt=0, le=30)
+    ingestion_transient_max_retries: int = Field(default=5, ge=0, le=20)
+    ingestion_retry_base_seconds: float = Field(default=1.0, gt=0)
+    ingestion_retry_max_seconds: float = Field(default=30.0, gt=0)
     ingestion_cleanup_obsolete_generations: bool = True
     mock_kb_base_url: AnyHttpUrl
     mock_kb_service_token: SecretStr = Field(min_length=32)
@@ -116,6 +122,15 @@ class Settings(BaseSettings):
     mock_kb_max_json_bytes: int = Field(default=2 * 1024 * 1024, ge=1)
     mock_kb_max_markdown_bytes: int = Field(default=5 * 1024 * 1024, ge=1)
     mock_kb_max_pdf_bytes: int = Field(default=50 * 1024 * 1024, ge=1)
+    mock_kb_webhook_signing_secrets: Annotated[list[SecretStr], NoDecode] = Field(
+        min_length=1
+    )
+    mock_kb_webhook_max_body_bytes: int = Field(default=4096, ge=128, le=65536)
+    mock_kb_webhook_timestamp_skew_seconds: int = Field(default=300, ge=1, le=3600)
+    mock_kb_webhook_delivery_retention_seconds: int = Field(
+        default=7 * 24 * 60 * 60, ge=300
+    )
+    mock_kb_webhook_max_delivery_records: int = Field(default=10000, ge=100)
     identity_jwt_secret: SecretStr = Field(min_length=32)
     identity_jwt_issuer: str = Field(min_length=1)
     identity_jwt_audience: str = Field(min_length=1)
@@ -128,6 +143,17 @@ class Settings(BaseSettings):
     def blank_api_key_is_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("mock_kb_webhook_signing_secrets", mode="before")
+    @classmethod
+    def parse_webhook_secrets(cls, value: object) -> object:
+        # pydantic-settings normally expects JSON for complex values. Accept a
+        # comma-separated value as an operator-friendly rotation format too.
+        if isinstance(value, str):
+            if value.lstrip().startswith("["):
+                return json.loads(value)
+            return [item.strip() for item in value.split(",") if item.strip()]
         return value
 
     @model_validator(mode="after")
@@ -151,6 +177,10 @@ class Settings(BaseSettings):
             raise ValueError(
                 "embedding rate-limit maximum delay cannot be smaller than base delay"
             )
+        if self.ingestion_retry_max_seconds < self.ingestion_retry_base_seconds:
+            raise ValueError("ingestion retry maximum cannot be smaller than base")
+        if any(len(secret.get_secret_value()) < 32 for secret in self.mock_kb_webhook_signing_secrets):
+            raise ValueError("webhook signing secrets must contain at least 32 characters")
         return self
 
     @property

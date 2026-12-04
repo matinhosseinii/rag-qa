@@ -26,9 +26,10 @@ from rag.ingestion import (
 )
 from rag.mock_kb.models import AttachmentMetadata, DocumentKey, DocumentType, PageMetadata
 from rag.mock_kb.models import ChangeEvent, ChangePage
+from rag.mock_kb.errors import MockKBTimeoutError
 from rag.parsing import ParserProcessError, ParsingTimeoutError
 from rag.parsing.models import ParsedBlock, ParsedDocument
-from rag.qdrant import QdrantIndexError
+from rag.qdrant import QdrantIndexError, QdrantTransientError
 
 
 class Session:
@@ -535,7 +536,13 @@ def test_safe_failure_log_does_not_include_document_text(caplog) -> None:
 
 
 @pytest.mark.anyio
-async def test_replay_advances_one_event_at_a_time_and_preserves_failure(monkeypatch) -> None:
+@pytest.mark.parametrize(("failure", "code"), [
+    (QdrantIndexError, "qdrant_failed"),
+    (QdrantTransientError, "qdrant_unavailable"),
+    (MockKBTimeoutError, "mock_kb_timeout"),
+    (EmbeddingTimeoutError, "embedding_timeout"),
+])
+async def test_replay_advances_one_event_at_a_time_and_preserves_failure(monkeypatch, failure, code) -> None:
     now = datetime.now(UTC)
     events = [ChangeEvent(sequence=i, event_type="page.updated", resource_type="page", resource_id=uuid4(), payload={}, created_at=now) for i in (11, 12)]
     client = SimpleNamespace(get_changes=AsyncMock(return_value=ChangePage(items=events, next_after=12, checkpoint=12)))
@@ -551,11 +558,11 @@ async def test_replay_advances_one_event_at_a_time_and_preserves_failure(monkeyp
     monkeypatch.setattr(ingestion_module, "IndexRepository", ReplayRepository)
     service = IngestionService(settings(), client, Embeddings(), SimpleNamespace(), lambda: ReplaySession())
     async def process(self, bootstrap_id, event):
-        if event.sequence == 12: raise QdrantIndexError("partial")
+        if event.sequence == 12: raise failure("partial")
     monkeypatch.setattr(IngestionService, "_process_event", process)
-    with pytest.raises(QdrantIndexError): await service.replay(uuid4())
+    with pytest.raises(failure): await service.replay(uuid4())
     assert progress == [11]
-    assert failures == [(12, "qdrant_failed")]
+    assert failures == [(12, code)]
 
 
 @pytest.mark.anyio
@@ -645,7 +652,7 @@ async def test_replay_accepts_strictly_increasing_nonconsecutive_sequences(monke
 
 @pytest.mark.anyio
 async def test_group_change_records_authorization_barrier_without_reindex(monkeypatch) -> None:
-    event = ChangeEvent(sequence=21, event_type="group.membership_updated", resource_type="group", resource_id=uuid4(), payload={}, created_at=datetime.now(UTC))
+    event = ChangeEvent(sequence=21, event_type="group.update", resource_type="group", resource_id=uuid4(), payload={}, created_at=datetime.now(UTC))
     noted = []
     class AuthRepository:
         def __init__(self, session): pass
@@ -658,7 +665,7 @@ async def test_group_change_records_authorization_barrier_without_reindex(monkey
 
 @pytest.mark.anyio
 async def test_space_permission_change_invalidates_before_rescan(monkeypatch) -> None:
-    event = ChangeEvent(sequence=22, event_type="space.permissions_updated", resource_type="space", resource_id=uuid4(), payload={}, created_at=datetime.now(UTC))
+    event = ChangeEvent(sequence=22, event_type="space.permissions_changed", resource_type="space", resource_id=uuid4(), payload={}, created_at=datetime.now(UTC))
     actions = []
     class PermissionRepository:
         def __init__(self, session): pass
@@ -670,6 +677,102 @@ async def test_space_permission_change_invalidates_before_rescan(monkeypatch) ->
     service = IngestionService(settings(), client, Embeddings(), SimpleNamespace(), lambda: Session())
     await service._process_event(uuid4(), event)
     assert actions == [("invalidate", "space_access_changed"), ("reconciled", 0), ("barrier", 22)]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("resource", "action", "expected"), [
+    (resource, action, expected)
+    for resource in ("page", "attachment")
+    for action, expected in (
+        ("insert", ["exclude", "index"]), ("update", ["exclude", "index"]),
+        ("delete", ["delete"]),
+    )
+] + [
+    (resource, action, ["barrier"])
+    for resource in ("user", "group", "service_account")
+    for action in ("insert", "update", "delete")
+] + [
+    ("page", "permissions_changed", ["exclude", "index", "barrier"]),
+    ("space", "insert", ["barrier"]),
+    ("space", "update", ["barrier"]),
+    ("space", "delete", ["rescan", "barrier"]),
+    ("space", "permissions_changed", ["rescan", "barrier"]),
+    ("user", "permissions_changed", ["barrier"]),
+])
+async def test_producer_event_matrix(monkeypatch, resource, action, expected):
+    seen = []
+    event_type = f"{resource}.{action}"
+    event = ChangeEvent(
+        sequence=62, event_type=event_type, resource_type=resource,
+        resource_id=uuid4(), payload={}, created_at=datetime.now(UTC),
+    )
+    bootstrap_id = uuid4()
+
+    def document_action(operation, kind, source_id):
+        assert (kind, source_id) == (resource, event.resource_id)
+        seen.append(operation)
+
+    def barrier(selected_id, sequence):
+        assert (selected_id, sequence) == (bootstrap_id, 62)
+        seen.append("barrier")
+
+    async def index(self, key):
+        document_action("index", key.type.value, key.id)
+
+    async def rescan(self, code):
+        assert code == "space_access_changed"
+        seen.append("rescan")
+
+    repository = SimpleNamespace(
+        exclude_for_update=lambda *args: document_action("exclude", *args),
+        mark_deleted=lambda *args: document_action("delete", *args),
+        note_authorization_change=barrier,
+    )
+    monkeypatch.setattr(ingestion_module, "IndexRepository", lambda session: repository)
+    monkeypatch.setattr(IngestionService, "index_document", index)
+    monkeypatch.setattr(IngestionService, "_invalidate_and_rescan", rescan)
+    service = IngestionService(settings(), SimpleNamespace(), Embeddings(), SimpleNamespace(), Session)
+    await service._process_event(bootstrap_id, event)
+    assert seen == expected
+    assert event.event_type == event_type
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("resource", "event_type"), [
+    ("page", "attachment.insert"),
+    ("pages", "pages.insert"),
+    ("page", "page.created"),
+    ("page", "page.extra.insert"),
+    ("page", "insert"),
+    ("page", "PAGE.insert"),
+    ("page", "page.access_updated"),
+    ("user", "user.unknown"),
+    ("group", "group.permissions_changed"),
+])
+async def test_unsupported_producer_event_blocks_replay(monkeypatch, resource, event_type):
+    event = ChangeEvent(
+        sequence=62, event_type=event_type, resource_type=resource,
+        resource_id=uuid4(), payload={}, created_at=datetime.now(UTC),
+    )
+    failures = []
+
+    class ReplaySession(Session):
+        def get(self, model, key):
+            return SimpleNamespace(durable_checkpoint=61)
+
+    # Failure recording is the only permitted repository operation.
+    repository = SimpleNamespace(
+        record_change_failure=lambda event, code: failures.append((event.event_type, code)),
+    )
+    monkeypatch.setattr(ingestion_module, "IndexRepository", lambda session: repository)
+    client = SimpleNamespace(get_changes=AsyncMock(return_value=ChangePage(
+        items=[event], next_after=62, checkpoint=62,
+    )))
+    service = IngestionService(settings(), client, Embeddings(), SimpleNamespace(), ReplaySession)
+    with pytest.raises(ingestion_module.UnsupportedChangeEventError):
+        await service.replay(uuid4())
+    assert failures == [(event_type, "unsupported_change_event")]
+    client.get_changes.assert_awaited_once()
 
 
 @pytest.mark.anyio

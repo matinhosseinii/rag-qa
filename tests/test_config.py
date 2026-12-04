@@ -114,6 +114,21 @@ def test_ingestion_reliability_defaults_are_bounded() -> None:
     assert settings.embedding_rate_limit_max_retries == 4
     assert settings.embedding_rate_limit_max_cumulative_wait_seconds == 120
     assert settings.embedding_min_request_interval_seconds == 0
+    assert settings.ingestion_wakeup_poll_seconds <= settings.ingestion_poll_seconds
+    assert settings.ingestion_transient_max_retries == 5
+    assert settings.mock_kb_webhook_max_body_bytes == 4096
+
+
+def test_webhook_secret_rotation_accepts_comma_separated_keys(monkeypatch) -> None:
+    monkeypatch.setenv(
+        "RAG_MOCK_KB_WEBHOOK_SIGNING_SECRETS",
+        "a" * 32 + "," + "b" * 32,
+    )
+    configured = Settings(_env_file=None, **REQUIRED_DATABASE_SETTINGS)
+    assert [
+        secret.get_secret_value()
+        for secret in configured.mock_kb_webhook_signing_secrets
+    ] == ["a" * 32, "b" * 32]
 
 
 def test_rate_limit_backoff_configuration_is_validated() -> None:

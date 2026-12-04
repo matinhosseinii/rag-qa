@@ -11,6 +11,7 @@ from email.utils import parsedate_to_datetime
 from typing import Callable
 from uuid import UUID
 
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from rag.config import Settings
@@ -18,10 +19,14 @@ from rag.embedding import EmbeddingError, EmbeddingProvider, EmbeddingRateLimitE
 from rag.index_repository import IndexRepository
 from rag.index_models import IngestionBootstrap
 from rag.mock_kb.client import MockKBClient
-from rag.mock_kb.errors import MockKBError, MockKBNotFoundError
+from rag.mock_kb.errors import (
+    MockKBAuthenticationError, MockKBAuthorizationError, MockKBError,
+    MockKBMalformedResponseError, MockKBNotFoundError,
+    MockKBServiceUnavailableError, MockKBTimeoutError, MockKBValidationError,
+)
 from rag.mock_kb.models import AttachmentMetadata, ChangeEvent, DocumentKey, DocumentMetadata, DocumentType, PageMetadata
 from rag.parsing import MarkdownParser, ParsingError, PyMuPDFParser, StructureAwareChunker
-from rag.qdrant import QdrantIndexError, VersionedQdrantIndex
+from rag.qdrant import QdrantIndexError, QdrantTransientError, VersionedQdrantIndex
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +41,30 @@ class SourceChangedError(IngestionError):
 
 class UnsupportedChangeEventError(IngestionError):
     code = "unsupported_change_event"
+
+
+_CHANGE_ACTIONS = {
+    "insert": "created",
+    "update": "updated",
+    "delete": "deleted",
+    "permissions_changed": "permission_changed",
+}
+_CHANGE_RESOURCES = {"page", "attachment", "space", "user", "group", "service_account"}
+_PERMISSION_CHANGE_RESOURCES = {"page", "space", "user"}
+
+
+def _normalize_change_event(event: ChangeEvent) -> tuple[str, str]:
+    resource = event.resource_type
+    prefix, _, wire_action = event.event_type.partition(".")
+    action = _CHANGE_ACTIONS.get(wire_action)
+    if (
+        resource not in _CHANGE_RESOURCES
+        or prefix != resource
+        or action is None
+        or (action == "permission_changed" and resource not in _PERMISSION_CHANGE_RESOURCES)
+    ):
+        raise UnsupportedChangeEventError()
+    return resource, action
 
 
 class EmbeddingRateLimitExhaustedError(IngestionError):
@@ -55,10 +84,18 @@ def safe_metadata(metadata: DocumentMetadata) -> dict:
 def error_code(exc: BaseException) -> str:
     if isinstance(exc, IngestionError): return exc.code
     if isinstance(exc, MockKBNotFoundError): return "source_not_found"
-    if isinstance(exc, MockKBError): return "mock_kb_unavailable"
+    if isinstance(exc, MockKBAuthenticationError): return "mock_kb_authentication_failed"
+    if isinstance(exc, MockKBAuthorizationError): return "mock_kb_authorization_failed"
+    if isinstance(exc, MockKBTimeoutError): return "mock_kb_timeout"
+    if isinstance(exc, MockKBServiceUnavailableError): return "mock_kb_unavailable"
+    if isinstance(exc, MockKBMalformedResponseError): return "mock_kb_malformed_response"
+    if isinstance(exc, MockKBValidationError): return "mock_kb_validation_failed"
+    if isinstance(exc, MockKBError): return "mock_kb_failed"
     if isinstance(exc, ParsingError): return exc.code
     if isinstance(exc, EmbeddingError): return exc.code
+    if isinstance(exc, QdrantTransientError): return "qdrant_unavailable"
     if isinstance(exc, QdrantIndexError): return "qdrant_failed"
+    if isinstance(exc, SQLAlchemyError): return "database_failed"
     return "internal_error"
 
 
@@ -209,8 +246,13 @@ class IngestionService:
         except Exception as exc:
             code = error_code(exc)
             if generation_id is not None:
-                repository.fail_generation(generation_id, code)
-                await self._best_effort_delete(generation_id)
+                try:
+                    failed = repository.fail_generation(generation_id, code)
+                except SQLAlchemyError:
+                    logger.warning("Generation failure state could not be persisted")
+                else:
+                    if failed:
+                        await self._best_effort_delete(generation_id)
             logger.warning("Document indexing failed type=%s id=%s code=%s", key.type.value, key.id, code)
             raise
         finally:
@@ -232,8 +274,8 @@ class IngestionService:
         session.close()
         if status == "complete":
             # A restart performs one bounded reconciliation from the durable
-            # checkpoint. This closes source-verification races without adding
-            # Commit 5 polling or webhook behavior.
+            # checkpoint. The continuous worker invokes this same bounded
+            # reconciliation for webhook wake-ups and periodic polling.
             await self.replay(bootstrap_id)
             return
         if status == "scanning":
@@ -268,8 +310,12 @@ class IngestionService:
                     await self._process_event(bootstrap_id, event)
                 except Exception as exc:
                     session, repository = self._repository()
-                    repository.record_change_failure(event, error_code(exc))
-                    session.close()
+                    try:
+                        repository.record_change_failure(event, error_code(exc))
+                    except SQLAlchemyError:
+                        logger.warning("Change failure state could not be persisted")
+                    finally:
+                        session.close()
                     raise
                 session, repository = self._repository()
                 repository.advance_checkpoint(bootstrap_id, event.sequence)
@@ -288,14 +334,8 @@ class IngestionService:
                 return
 
     async def _process_event(self, bootstrap_id, event: ChangeEvent) -> None:
-        resource = event.resource_type.lower().replace("-", "_")
-        normalized_event = event.event_type.lower().replace("-", "_")
-        action = normalized_event.split(".")[-1]
-        permission_action = any(
-            token in normalized_event
-            for token in ("permission", "restriction", "access")
-        )
-        if resource in {"group", "groups", "user", "users", "service_account", "service_accounts", "serviceaccount"}:
+        resource, action = _normalize_change_event(event)
+        if resource in {"group", "user", "service_account"}:
             # These events affect authorization, not indexed content. Commit 6
             # must still perform authoritative permission/user checks; the
             # durable barrier makes the invalidation explicit and auditable.
@@ -303,43 +343,25 @@ class IngestionService:
             repository.note_authorization_change(bootstrap_id, event.sequence)
             session.close()
             return
-        if resource in {"space", "spaces"}:
-            if permission_action or action in {"deleted", "removed", "archived"}:
+        if resource == "space":
+            if action in {"permission_changed", "deleted"}:
                 await self._invalidate_and_rescan("space_access_changed")
-            elif action not in {"created", "updated", "renamed", "restored"}:
-                raise UnsupportedChangeEventError()
             session, repository = self._repository()
             repository.note_authorization_change(bootstrap_id, event.sequence)
             session.close()
             return
-        if resource in {"permission", "permissions", "document_permission", "document_permissions", "access_rule", "access_rules"}:
-            await self._invalidate_and_rescan("permission_changed")
-            session, repository = self._repository()
-            repository.note_authorization_change(bootstrap_id, event.sequence)
-            session.close()
-            return
-        try:
-            document_type = DocumentType(
-                {"pages": "page", "attachments": "attachment"}.get(resource, resource)
-            )
-        except ValueError as exc:
-            raise UnsupportedChangeEventError() from exc
+        document_type = DocumentType(resource)
         key = DocumentKey(type=document_type, id=event.resource_id)
-        if action in {"deleted", "removed", "archived"}:
+        if action == "deleted":
             session, repository = self._repository()
             repository.mark_deleted(document_type.value, event.resource_id)
             session.close()
             return
-        if action not in {
-            "created", "updated", "restored", "replaced",
-            "permission_changed", "permissions_updated", "restrictions_updated",
-        } and not permission_action:
-            raise UnsupportedChangeEventError()
         session, repository = self._repository()
         repository.exclude_for_update(document_type.value, event.resource_id)
         session.close()
         await self.index_document(key)
-        if permission_action:
+        if action == "permission_changed":
             session, repository = self._repository()
             repository.note_authorization_change(bootstrap_id, event.sequence)
             session.close()

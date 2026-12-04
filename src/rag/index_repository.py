@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from rag.index_models import (
@@ -14,6 +15,8 @@ from rag.index_models import (
     IndexedDocument,
     IndexGeneration,
     IngestionBootstrap,
+    SynchronizationWakeup,
+    WebhookDelivery,
 )
 
 
@@ -159,20 +162,20 @@ class IndexRepository:
                 old.status = GenerationStatus.OBSOLETE
         self.session.commit()
 
-    def fail_generation(self, generation_id: uuid.UUID, code: str) -> None:
+    def fail_generation(self, generation_id: uuid.UUID, code: str) -> bool:
         generation = self.session.get(IndexGeneration, generation_id)
         if generation is None:
-            return
+            return False
         document = self.session.scalar(
             select(IndexedDocument).where(IndexedDocument.id == generation.document_id).with_for_update()
         )
         self.session.refresh(generation)
         if document is None or document.pending_generation_id != generation.id:
             self.session.rollback()
-            return
+            return False
         if generation.status not in {GenerationStatus.INDEXING, GenerationStatus.COMPLETE}:
             self.session.rollback()
-            return
+            return False
         generation.status = GenerationStatus.FAILED
         generation.failure_code = code[:64]
         document.state = DocumentState.FAILED
@@ -181,6 +184,7 @@ class IndexRepository:
         document.failure_code = code[:64]
         document.retry_count += 1
         self.session.commit()
+        return True
 
     def mark_deleted(self, document_type: str, source_id: uuid.UUID) -> None:
         self._lock(source_id.int)
@@ -315,4 +319,74 @@ class IndexRepository:
         assert bootstrap is not None
         bootstrap.status = BootstrapStatus.COMPLETE
         bootstrap.completed_at = datetime.now(UTC)
+        self.session.commit()
+
+    def record_webhook_wakeup(
+        self,
+        delivery_id: uuid.UUID,
+        notified_checkpoint: int,
+        *,
+        retention_seconds: int,
+        max_records: int,
+    ) -> bool:
+        """Durably deduplicate a delivery and coalesce it into one wake-up row.
+
+        The notified checkpoint is only diagnostic metadata. It is
+        never copied to the authoritative ingestion checkpoint.
+        """
+        # Serialize pruning and inserts in the same order across receivers.
+        wakeup = self.session.get(SynchronizationWakeup, 1, with_for_update=True)
+        if wakeup is None:
+            raise LifecycleError("synchronization wake-up row is missing")
+        inserted = self.session.execute(
+            insert(WebhookDelivery)
+            .values(
+                delivery_id=delivery_id,
+                notified_checkpoint=notified_checkpoint,
+                received_at=func.clock_timestamp(),
+            )
+            .on_conflict_do_nothing(index_elements=[WebhookDelivery.delivery_id])
+            .returning(WebhookDelivery.delivery_id)
+        ).scalar_one_or_none()
+        if inserted is None:
+            self.session.rollback()
+            return False
+
+        wakeup.requested_generation += 1
+        wakeup.max_notified_checkpoint = max(
+            wakeup.max_notified_checkpoint, notified_checkpoint
+        )
+
+        cutoff = datetime.now(UTC) - timedelta(seconds=retention_seconds)
+        self.session.execute(
+            delete(WebhookDelivery).where(WebhookDelivery.received_at < cutoff)
+        )
+        overflow_ids = select(WebhookDelivery.delivery_id).order_by(
+            WebhookDelivery.received_at.desc(), WebhookDelivery.delivery_id
+        ).offset(max_records)
+        self.session.execute(
+            delete(WebhookDelivery).where(
+                WebhookDelivery.delivery_id.in_(overflow_ids)
+            )
+        )
+        self.session.commit()
+        return True
+
+    def pending_wakeup_generation(self) -> int | None:
+        wakeup = self.session.get(SynchronizationWakeup, 1)
+        if wakeup is None or wakeup.requested_generation <= wakeup.consumed_generation:
+            return None
+        return wakeup.requested_generation
+
+    def consume_wakeup_through(self, generation: int) -> None:
+        # A delivery arriving during synchronization increments requested_generation
+        # past `generation` and remains pending for the next pass.
+        self.session.execute(
+            update(SynchronizationWakeup)
+            .where(
+                SynchronizationWakeup.id == 1,
+                SynchronizationWakeup.consumed_generation < generation,
+            )
+            .values(consumed_generation=generation)
+        )
         self.session.commit()

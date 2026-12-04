@@ -8,9 +8,9 @@ artifacts are benchmark-only dependencies; install them only through the
 separate `benchmark` optional dependency group and CPU-only procedure in
 `benchmarks/pdf_parsers/README.md`.
 
-Commit 4 adds OpenRouter embeddings, immutable versioned Qdrant generations,
-PostgreSQL lifecycle state, and checkpoint/replay initial ingestion. See
-[docs/initial-ingestion.md](docs/initial-ingestion.md) for provisioning and recovery.
+Commit 5 adds a signed notification-only webhook and continuous, PostgreSQL-
+serialized change-feed synchronization on top of Commit 4's immutable indexing
+lifecycles. See [docs/synchronization.md](docs/synchronization.md).
 
 Commit 2 adds a backend-only asynchronous Mock KB integration client and verification of short-lived BFF identity assertions. It does not expose integration credentials or add browser-facing authentication endpoints.
 
@@ -44,7 +44,10 @@ current price, availability, dimensions, and limits in OpenRouter before startin
 ingestion. A `:free` suffix is an explicit selection, not a guarantee of continued
 zero cost or availability. The worker never falls back to another model.
 
-Also replace `RAG_MOCK_KB_SERVICE_TOKEN` and `RAG_IDENTITY_JWT_SECRET` with independently generated secrets. The Mock KB client sends the service token only as a backend `Authorization: Bearer` header. HTTPS is required unless `RAG_MOCK_KB_ALLOW_INSECURE_HTTP=true` is explicitly set in the `development` environment.
+Also replace `RAG_MOCK_KB_SERVICE_TOKEN`, `RAG_IDENTITY_JWT_SECRET`, and
+`RAG_MOCK_KB_WEBHOOK_SIGNING_SECRETS` with independently generated secrets. The
+service token and webhook keys are backend-only. HTTPS is required unless
+`RAG_MOCK_KB_ALLOW_INSECURE_HTTP=true` is explicitly set in development.
 
 The local MVP identity assertion algorithm is fixed to HS256; both backends must share the JWT secret and agree on issuer and audience. Assertions must include `sub`, `iss`, `aud`, `exp`, `iat`, and `jti`, may live for at most 60 seconds, and must use a UUID subject. Only the verified UUID subject is retained. The MVP supports one active HS256 key, so rotation currently requires a coordinated configuration change and service restart. `jti` is validated as required but single-use replay tracking is deferred; a captured assertion can be reused until its short expiration.
 
@@ -58,8 +61,10 @@ Apply the empty baseline after PostgreSQL is available and before starting the s
 alembic upgrade head
 ```
 
-Start initial ingestion with `rag-worker`. It is restart-safe and never advances
-past a failed change event. No Mock KB database or object store access is used.
+Start continuous ingestion with `rag-worker`. It resumes bootstrap when needed,
+then responds to durable webhook wake-ups and periodically reconciles missed
+notifications. It never advances past a failed change event. No Mock KB database
+or object store access is used.
 
 ## Run locally
 
@@ -80,7 +85,9 @@ rag-worker
 
 ## Run with Docker Compose
 
-The Compose stack expects the configurable external integration network to exist. PostgreSQL and Qdrant are attached only to the private internal network and do not publish host ports.
+The Compose stack expects the configurable external integration network to exist.
+Both `api` and `worker` join it: Mock KB posts to the API service and the worker
+calls Mock KB by its Compose DNS name. PostgreSQL and Qdrant remain private.
 
 ```bash
 cp .env.example .env

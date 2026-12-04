@@ -120,3 +120,35 @@ class ChangeFeedFailure(Base):
     attempts: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     last_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     __table_args__ = (CheckConstraint("attempts >= 1", name="ck_change_failure_attempts"),)
+
+
+class WebhookDelivery(Base):
+    __tablename__ = "webhook_deliveries"
+    delivery_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    notified_checkpoint: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    __table_args__ = (
+        CheckConstraint("notified_checkpoint >= 0", name="ck_webhook_checkpoint"),
+        Index("ix_webhook_deliveries_received_at", "received_at"),
+    )
+
+
+class SynchronizationWakeup(Base):
+    __tablename__ = "synchronization_wakeups"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    requested_generation: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    consumed_generation: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    max_notified_checkpoint: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ck_single_synchronization_wakeup"),
+        CheckConstraint(
+            "requested_generation >= consumed_generation AND consumed_generation >= 0",
+            name="ck_wakeup_generations",
+        ),
+        CheckConstraint("max_notified_checkpoint >= 0", name="ck_wakeup_checkpoint"),
+    )

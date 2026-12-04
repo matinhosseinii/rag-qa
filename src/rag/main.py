@@ -2,6 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from rag.api.routes import router
+from rag.api.webhooks import router as webhook_router
 from rag.config import get_settings
 from rag.logging import configure_logging
 
@@ -11,6 +12,7 @@ def create_app() -> FastAPI:
     configure_logging(settings.log_level)
     application = FastAPI(title=settings.app_name)
     application.include_router(router)
+    application.include_router(webhook_router)
     return application
 
 

@@ -2,7 +2,9 @@ import asyncio
 import uuid
 from collections.abc import Sequence
 
+import httpx
 from qdrant_client import QdrantClient, models
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from rag.config import Settings, get_settings
 
@@ -18,6 +20,21 @@ def create_qdrant_client(settings: Settings | None = None) -> QdrantClient:
 
 class QdrantIndexError(Exception):
     pass
+
+
+class QdrantTransientError(QdrantIndexError):
+    pass
+
+
+def _operation_error(exc: Exception, message: str) -> QdrantIndexError:
+    cause = exc.source if isinstance(exc, ResponseHandlingException) else exc
+    if isinstance(cause, (httpx.NetworkError, httpx.TimeoutException, httpx.RemoteProtocolError)):
+        return QdrantTransientError(message)
+    if isinstance(cause, UnexpectedResponse) and (
+        cause.status_code in {408, 429} or 500 <= cause.status_code < 600
+    ):
+        return QdrantTransientError(message)
+    return QdrantIndexError(message)
 
 
 POINT_NAMESPACE = uuid.UUID("38776e9b-566e-5cc4-a9d5-bd2aa4dd63ed")
@@ -61,7 +78,7 @@ class VersionedQdrantIndex:
         except QdrantIndexError:
             raise
         except Exception as exc:
-            raise QdrantIndexError("Qdrant collection initialization failed") from exc
+            raise _operation_error(exc, "Qdrant collection initialization failed") from exc
 
     async def upsert_chunks(
         self, *, document_type: str, document_id: uuid.UUID,
@@ -109,7 +126,7 @@ class VersionedQdrantIndex:
             except QdrantIndexError:
                 raise
             except Exception as exc:
-                raise QdrantIndexError("Qdrant chunk upsert failed") from exc
+                raise _operation_error(exc, "Qdrant chunk upsert failed") from exc
 
     def _generation_filter(self, generation_id: uuid.UUID) -> models.Filter:
         return models.Filter(must=[models.FieldCondition(key="generation_id", match=models.MatchValue(value=str(generation_id)))])
@@ -160,7 +177,7 @@ class VersionedQdrantIndex:
         except QdrantIndexError:
             raise
         except Exception as exc:
-            raise QdrantIndexError("Qdrant generation verification failed") from exc
+            raise _operation_error(exc, "Qdrant generation verification failed") from exc
 
     async def delete_generation(self, generation_id: uuid.UUID) -> None:
         if self.collection_name is None:
