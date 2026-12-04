@@ -9,6 +9,8 @@ The [grounded QA guide](docs/grounded-generation.md) covers single-turn
 generation, citations, abstention, and synthetic-only provider use.
 The [conversation API guide](docs/conversations.md) covers persistent turns,
 follow-ups, and live authorization of administrative history.
+The [evaluation guide](docs/evaluation.md) covers the seeded retrieval benchmark,
+opt-in answer review, and isolated security regression suite.
 
 ## Parser dependencies
 
