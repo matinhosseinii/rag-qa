@@ -1,5 +1,11 @@
 # Secure Confluence RAG
 
+The Commit 6 indexing infrastructure uses an operator-controlled sibling
+collection migration. See [the hybrid index migration runbook](docs/hybrid-index-migration.md)
+before starting a routing-aware worker against an existing dense index.
+The [internal search API](docs/retrieval-search.md) documents authenticated
+dense, sparse, and hybrid retrieval and its authorization checks.
+
 ## Parser dependencies
 
 PyMuPDF is the production MVP PDF parser and is installed with the normal

@@ -98,6 +98,21 @@ class _EmbeddingResponse(BaseModel):
     data: list[_EmbeddingItem]
 
 
+def embedding_identity(settings: Settings) -> EmbeddingIdentity:
+    return EmbeddingIdentity(
+        fingerprint_schema_version=2,
+        provider="openrouter",
+        model=settings.embedding_model,
+        response_model=settings.embedding_response_model,
+        dimensions=settings.embedding_dimensions,
+        encoding_format="float",
+        model_max_input_tokens=settings.embedding_model_max_input_tokens,
+        conservative_max_input_characters=settings.embedding_max_input_characters,
+        document_prefix=settings.embedding_document_prefix,
+        query_prefix=settings.embedding_query_prefix,
+    )
+
+
 class OpenRouterEmbeddingProvider(EmbeddingProvider):
     """Bounded OpenRouter adapter. It performs exactly one HTTP attempt."""
 
@@ -108,18 +123,7 @@ class OpenRouterEmbeddingProvider(EmbeddingProvider):
         http_client: httpx.AsyncClient | None = None,
     ) -> None:
         self.settings = settings
-        self.identity = EmbeddingIdentity(
-            fingerprint_schema_version=2,
-            provider="openrouter",
-            model=settings.embedding_model,
-            response_model=settings.embedding_response_model,
-            dimensions=settings.embedding_dimensions,
-            encoding_format="float",
-            model_max_input_tokens=settings.embedding_model_max_input_tokens,
-            conservative_max_input_characters=settings.embedding_max_input_characters,
-            document_prefix=settings.embedding_document_prefix,
-            query_prefix=settings.embedding_query_prefix,
-        )
+        self.identity = embedding_identity(settings)
         self._base_url = httpx.URL(str(settings.openrouter_base_url).rstrip("/") + "/")
         self._owns_client = http_client is None
         if http_client is not None and str(http_client.base_url).rstrip("/") != str(self._base_url).rstrip("/"):

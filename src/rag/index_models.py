@@ -122,6 +122,24 @@ class ChangeFeedFailure(Base):
     __table_args__ = (CheckConstraint("attempts >= 1", name="ck_change_failure_attempts"),)
 
 
+class CollectionRoute(Base):
+    __tablename__ = "collection_route"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    collection_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    embedding_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    layout_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    analyzer_version: Mapped[str | None] = mapped_column(String(32))
+    revision: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    phase: Mapped[str] = mapped_column(String(16), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (
+        CheckConstraint("id = 1 AND revision >= 1", name="ck_collection_route_singleton"),
+        CheckConstraint("phase IN ('maintenance', 'reconciling', 'ready')", name="ck_collection_route_phase"),
+    )
+
+
 class WebhookDelivery(Base):
     __tablename__ = "webhook_deliveries"
     delivery_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)

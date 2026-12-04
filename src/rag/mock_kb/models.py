@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StrictBool, model_validator
 
 
 class WireModel(BaseModel):
@@ -81,7 +81,7 @@ class BatchPermissionRequest(WireModel):
 
 
 class PermissionResult(DocumentKey):
-    allowed: bool
+    allowed: StrictBool
 
 
 class BatchPermissionResponse(WireModel):
@@ -97,7 +97,7 @@ class UserStatus(WireModel):
     id: UUID
     username: str = Field(min_length=1)
     role: Literal["admin", "editor", "viewer"]
-    is_active: bool
+    is_active: StrictBool
     created_at: datetime
     groups: list[UserGroup]
 

@@ -36,6 +36,7 @@ benchmark = [
 [project.scripts]
 rag-api = "rag.main:run"
 rag-worker = "rag.worker:main"
+rag-index-migrate = "rag.migrate_index:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rag"]

@@ -1,6 +1,7 @@
 import uvicorn
 from fastapi import FastAPI
 
+from rag.api.retrieval import router as retrieval_router
 from rag.api.routes import router
 from rag.api.webhooks import router as webhook_router
 from rag.config import get_settings
@@ -13,6 +14,7 @@ def create_app() -> FastAPI:
     application = FastAPI(title=settings.app_name)
     application.include_router(router)
     application.include_router(webhook_router)
+    application.include_router(retrieval_router)
     return application
 
 

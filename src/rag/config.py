@@ -111,6 +111,15 @@ class Settings(BaseSettings):
     ingestion_retry_base_seconds: float = Field(default=1.0, gt=0)
     ingestion_retry_max_seconds: float = Field(default=30.0, gt=0)
     ingestion_cleanup_obsolete_generations: bool = True
+    search_default_mode: Literal["dense", "sparse", "hybrid"] = "hybrid"
+    search_default_top_k: int = Field(default=5, ge=1, le=20)
+    search_max_top_k: int = Field(default=20, ge=1, le=20)
+    search_max_query_length: int = Field(default=2000, ge=1, le=2000)
+    search_dense_candidates: int = Field(default=50, ge=1, le=200)
+    search_sparse_candidates: int = Field(default=50, ge=1, le=200)
+    search_rrf_constant: int = Field(default=60, ge=1, le=1000)
+    search_deadline_seconds: float = Field(default=20, gt=0, le=120)
+    search_permission_batch_size: int = Field(default=100, ge=1, le=100)
     mock_kb_base_url: AnyHttpUrl
     mock_kb_service_token: SecretStr = Field(min_length=32)
     mock_kb_allow_insecure_http: bool = False
@@ -158,6 +167,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def require_secure_mock_kb_transport(self) -> "Settings":
+        if self.search_default_top_k > self.search_max_top_k:
+            raise ValueError("Search default top-K exceeds maximum")
+        if self.search_max_top_k > min(self.search_dense_candidates, self.search_sparse_candidates):
+            raise ValueError("Search candidate limits must cover maximum top-K")
         if self.mock_kb_base_url.scheme == "http" and not (
             self.environment == "development" and self.mock_kb_allow_insecure_http
         ):

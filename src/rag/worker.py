@@ -3,11 +3,13 @@ import logging
 import signal
 import threading
 import time
+from contextlib import contextmanager
 
 from sqlalchemy import event, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from rag.config import Settings, get_settings
+from rag.collection_routing import load_route
 from rag.db import SessionLocal, create_session_factory, engine
 from rag.embedding import (
     EmbeddingProviderUnavailableError,
@@ -58,6 +60,14 @@ async def _synchronize_once(settings: Settings) -> bool:
 
 
 def _locked_pass(settings: Settings) -> bool:
+    with synchronization_connection() as connection:
+        if connection is None:
+            return False
+        return asyncio.run(_run_ingestion(settings, create_session_factory(connection))) is not False
+
+
+@contextmanager
+def synchronization_connection():
     # Bind every ingestion transaction to the backend holding the lock.
     # Commits preserve the session lock, but a disconnected backend cannot write.
     with engine.connect() as lock_connection:
@@ -78,13 +88,13 @@ def _locked_pass(settings: Settings) -> bool:
             lock_connection.invalidate()
             raise
         if not acquired:
-            return False
+            yield None
+            return
         pass_succeeded = False
         try:
-            asyncio.run(_run_ingestion(settings, create_session_factory(lock_connection)))
+            yield lock_connection
             lock_connection.execute(text("SELECT 1"))
             pass_succeeded = True
-            return True
         finally:
             try:
                 lock_connection.rollback()
@@ -104,20 +114,26 @@ def _locked_pass(settings: Settings) -> bool:
                     raise
 
 
-async def _run_ingestion(settings: Settings, session_factory) -> None:
-    async with MockKBClient(settings) as mock_kb:
-        embeddings = create_embedding_provider(settings)
-        try:
+async def _run_ingestion(settings: Settings, session_factory) -> bool:
+    embeddings = create_embedding_provider(settings)
+    try:
+        with session_factory() as session:
+            route = load_route(session, settings.qdrant_collection, embeddings.identity.fingerprint)
+        if route.phase == "maintenance":
+            return False
+        async with MockKBClient(settings) as mock_kb:
             client = create_qdrant_client(settings)
             try:
+                index = VersionedQdrantIndex(client, settings, route=route)
+                await index.ensure_collection(embeddings.identity.fingerprint)
                 await IngestionService(
-                    settings, mock_kb, embeddings,
-                    VersionedQdrantIndex(client, settings), session_factory,
+                    settings, mock_kb, embeddings, index, session_factory,
                 ).bootstrap()
             finally:
                 client.close()
-        finally:
-            await embeddings.aclose()
+        return True
+    finally:
+        await embeddings.aclose()
 
 
 async def _synchronize_with_retries(settings: Settings) -> bool:
