@@ -188,3 +188,12 @@ def test_legacy_init_still_selects_dense_collection(initialization, monkeypatch)
     assert (route.collection_name, route.layout_version, route.phase) == (legacy, LEGACY, "maintenance")
     client.create_collection.assert_not_called()
     session.commit.assert_called_once()
+
+
+@pytest.mark.parametrize("source", [None, "bad", FP])
+def test_reembedding_rejects_missing_malformed_or_equal_fingerprint(initialization, source):
+    session, client, settings = initialization
+    with pytest.raises(RoutingError):
+        migrate_index.operate("reembed", session, client, settings, FP, source_fingerprint=source)
+    assert not client.mock_calls
+    session.commit.assert_not_called()

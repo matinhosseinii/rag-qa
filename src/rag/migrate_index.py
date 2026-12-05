@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import math
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
@@ -19,6 +20,7 @@ from rag.index_models import (
     IndexedDocument, IndexGeneration, IngestionBootstrap,
 )
 from rag.lexical import ANALYZER, encode
+from rag.index_repository import IndexRepository
 from rag.mock_kb.client import MockKBClient
 from rag.qdrant import (
     PAYLOAD_INDEXES, create_qdrant_client, deterministic_point_id, sparse_matches,
@@ -223,7 +225,48 @@ async def require_replay_boundary(settings, after):
             "Change feed still has unreconciled events")
 
 
-def operate(action, session, client, settings, fingerprint):
+def reembed(session, client, settings, fingerprint, source_fingerprint):
+    require(source_fingerprint is not None and re.fullmatch(r"[0-9a-f]{64}", source_fingerprint),
+            "Re-embedding requires --from-fingerprint with the exact old fingerprint")
+    require(source_fingerprint != fingerprint, "Source and target embedding identities are equal")
+    route = session.get(CollectionRoute, 1)
+    require(route is not None, "Existing routing required; use init-hybrid for a fresh installation")
+    # A successful retry is a no-op; never reset a scan already in progress.
+    if route.embedding_fingerprint == fingerprint:
+        load_route(session, settings.qdrant_collection, fingerprint)
+        require(route.layout_version == HYBRID and route.phase in {"reconciling", "ready"},
+                "Target route is not reconciling or ready")
+        return
+    route = load_route(session, settings.qdrant_collection, source_fingerprint)
+    require(route.phase == "maintenance", "Pause the old route and drain all writers first")
+    bootstrap = session.scalar(select(IngestionBootstrap).order_by(
+        IngestionBootstrap.created_at.desc()).limit(1).with_for_update())
+    require(bootstrap is not None, "Existing bootstrap required")
+    target = collection_name(settings.qdrant_collection, fingerprint, HYBRID)
+    # An unpublished target may survive a crash. Only an empty, compatible
+    # collection may be adopted; never overwrite existing points.
+    create_target(client, target, settings.embedding_dimensions)
+    require(client.count(target, exact=True).count == 0, "Re-embedding target is not empty")
+    IndexRepository(session).invalidate_all_documents("embedding_model_changed", commit=False)
+    bootstrap.status = BootstrapStatus.SCANNING
+    bootstrap.scan_cursor = None
+    bootstrap.scanned_count = 0
+    bootstrap.completed_at = None
+    bootstrap.failure_code = "embedding_reindex"
+    # Keep durable and authorization checkpoints. The worker rescans through
+    # integration APIs and then replays every event from the existing boundary.
+    transition(session, route, collection_name=target, embedding_fingerprint=fingerprint,
+               layout_version=HYBRID, analyzer_version=ANALYZER, phase="reconciling",
+               published_at=datetime.now(UTC), ready_at=None)
+
+
+def operate(action, session, client, settings, fingerprint, *, source_fingerprint=None):
+    if action == "reembed":
+        reembed(session, client, settings, fingerprint, source_fingerprint)
+        return
+    if source_fingerprint is not None:
+        require(action in {"status", "pause"}, "--from-fingerprint only supports status, pause and reembed")
+        fingerprint = source_fingerprint
     base = settings.qdrant_collection
     legacy = collection_name(base, fingerprint, LEGACY)
     target = collection_name(base, fingerprint, HYBRID)
@@ -259,6 +302,9 @@ def operate(action, session, client, settings, fingerprint):
         return
 
     boundary = checkpoint(session)
+    require(session.scalar(select(IndexedDocument.id).where(
+        IndexedDocument.state.in_([DocumentState.UPDATING, DocumentState.FAILED])
+    ).limit(1)) is None, "Unresolved updating or failed documents remain")
     active = manifest(session, fingerprint)
     print(f"durable={boundary[1]} authorization={boundary[2]} active={len(active)}", flush=True)
     if action == "copy":
@@ -302,10 +348,15 @@ def operate(action, session, client, settings, fingerprint):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "init-hybrid", "pause", "copy", "resume", "ready", "status", "rollback"))
+    parser.add_argument("action", choices=("init", "init-hybrid", "pause", "copy", "resume", "ready", "status", "rollback", "reembed"))
     parser.add_argument("--confirm-maintenance", action="store_true",
                         help="Confirm retrieval is gated and legacy/independent writers are stopped")
+    parser.add_argument("--from-fingerprint", help="Exact previous embedding fingerprint for maintenance cutover")
     args = parser.parse_args()
+    if args.action == "reembed" and args.from_fingerprint is None:
+        parser.error("reembed requires --from-fingerprint")
+    if args.from_fingerprint is not None and not re.fullmatch(r"[0-9a-f]{64}", args.from_fingerprint):
+        parser.error("--from-fingerprint must be 64 lowercase hex characters")
     if args.action != "status" and not args.confirm_maintenance:
         parser.error("--confirm-maintenance is required for changes")
     settings = get_settings()
@@ -316,7 +367,7 @@ def main():
             client = create_qdrant_client(settings)
             try:
                 with create_session_factory(connection)() as session:
-                    operate(args.action, session, client, settings, fingerprint)
+                    operate(args.action, session, client, settings, fingerprint, source_fingerprint=args.from_fingerprint)
             finally:
                 client.close()
     except Exception as exc:

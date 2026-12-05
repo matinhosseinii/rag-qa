@@ -4,6 +4,13 @@ import pytest
 
 
 TEST_SETTINGS = {
+    "RAG_EMBEDDING_PROVIDER": "ollama",
+    "RAG_EMBEDDING_RESPONSE_MODEL": "qwen3-embedding:0.6b",
+    "RAG_EMBEDDING_MODEL": "qwen3-embedding:0.6b",
+    "RAG_EMBEDDING_DIMENSIONS": "1024",
+    "RAG_EMBEDDING_BATCH_SIZE": "2",
+    "RAG_GENERATION_PROVIDER": "ollama",
+    "RAG_GENERATION_MODEL": "qwen3:4b-instruct-2507-q4_K_M",
     "RAG_POSTGRES_HOST": "localhost",
     "RAG_POSTGRES_DATABASE": "rag_test",
     "RAG_POSTGRES_USER": "rag_test",

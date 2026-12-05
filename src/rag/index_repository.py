@@ -219,7 +219,7 @@ class IndexRepository:
     def obsolete_generations(self, document_id: uuid.UUID, fingerprint: str) -> list[uuid.UUID]:
         return list(self.session.scalars(select(IndexGeneration.id).where(IndexGeneration.document_id == document_id, IndexGeneration.embedding_fingerprint == fingerprint, IndexGeneration.status == GenerationStatus.OBSOLETE)))
 
-    def invalidate_all_documents(self, code: str) -> None:
+    def invalidate_all_documents(self, code: str, *, commit: bool = True) -> None:
         documents = list(
             self.session.scalars(select(IndexedDocument).with_for_update())
         )
@@ -237,7 +237,8 @@ class IndexRepository:
             document.active_generation_id = None
             document.pending_generation_id = None
             document.failure_code = code[:64]
-        self.session.commit()
+        if commit:
+            self.session.commit()
 
     def mark_unseen_deleted(self, seen: set[tuple[str, uuid.UUID]]) -> None:
         documents = list(

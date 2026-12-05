@@ -269,6 +269,7 @@ class IngestionService:
         session, repository = self._repository()
         bootstrap = repository.get_or_create_bootstrap(checkpoint_page.checkpoint)
         bootstrap_id = bootstrap.id
+        reembedding = getattr(bootstrap, "failure_code", None) == "embedding_reindex"
         status = bootstrap.status.value
         cursor = bootstrap.scan_cursor
         session.close()
@@ -289,6 +290,15 @@ class IngestionService:
                 session.close()
                 if cursor is None:
                     break
+        # A re-embedding scan leaves previously indexed, no-longer-enumerated
+        # documents UPDATING. Mark only those excluded rows deleted. This also
+        # runs after a crash between the final scan-page commit and replay.
+        if reembedding:
+            session, repository = self._repository()
+            try:
+                repository.mark_unseen_deleted(set())
+            finally:
+                session.close()
         await self.replay(bootstrap_id)
 
     async def replay(self, bootstrap_id) -> None:
