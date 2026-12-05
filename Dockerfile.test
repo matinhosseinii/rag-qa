@@ -1,0 +1,9 @@
+# Build the runtime image first: docker compose build api
+FROM rag-qa-api:latest
+USER root
+RUN python -m pip install --no-cache-dir 'pytest>=8.3,<9'
+COPY tests /app/tests
+COPY benchmarks /app/benchmarks
+COPY pyproject.toml /app/pyproject.toml
+USER appuser
+CMD ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]

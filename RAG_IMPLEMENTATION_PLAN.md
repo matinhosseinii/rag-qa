@@ -1,5 +1,9 @@
 # Secure Confluence RAG — Commit-Based Implementation Plan
 
+> Provider amendment (2026-12-05): the local Ollama migration supersedes the
+> original OpenRouter selection. See [local inference](docs/local-inference.md)
+> for the selected models, actual statements-based output contract, and deployment.
+
 **Status:** Proposed for review. **Source of truth:** `RAG_SPEC.md` (approved Phase 2 design).  
 **Scope:** Implement the secure RAG MVP in a separate repository, with narrowly scoped integration changes to the existing Mock KB repository. No day-based schedule.
 

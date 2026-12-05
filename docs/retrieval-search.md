@@ -26,11 +26,10 @@ An empty result indicates a successful search with no eligible evidence.
 
 ## Ranking and access checks
 
-- Dense search sends the submitted query to the configured OpenRouter
-  embedding route and searches the named dense vector. Review whether
-  user-entered queries may contain confidential text before enabling this
-  endpoint for a wider audience. Stored evidence is never sent to the
-  query embedding provider.
+- Dense search sends the submitted query to the configured local Ollama
+  embedding model and searches the named dense vector. Stored evidence is never
+  sent with the query embedding request. No external inference provider is used
+  unless explicitly selected in backend configuration.
 - Sparse search uses the existing local Persian analyzer and Qdrant IDF.
   If there are no lexical tokens, the sparse branch contributes no
   candidates. Query vectors never contain the tokenless-document sentinel.
@@ -69,7 +68,7 @@ state. Errors use generic messages. Successful responses use
 
 The `RAG_SEARCH_*` settings default to hybrid, top-K 5, max top-K 20, query
 limit 2,000 characters, 50 candidates per branch, RRF constant 60, a
-20-second request deadline, and 100 documents per permission batch.
+150-second request deadline, and 100 documents per permission batch.
 Candidate limits are server-controlled.
 
 The deadline covers reading the body and running retrieval, including the final

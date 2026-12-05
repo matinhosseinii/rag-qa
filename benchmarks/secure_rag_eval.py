@@ -372,7 +372,12 @@ class Live:
 async def evaluate(args, dataset, report):
     settings = get_settings()
     report["configuration"] = {
+        "embedding_provider": settings.embedding_provider, "generation_provider": settings.generation_provider,
         "embedding_model": settings.embedding_model, "generation_model": settings.generation_model,
+        "embedding_dimensions": settings.embedding_dimensions,
+        "generation_context_tokens": settings.ollama_num_ctx,
+        "generation_output_tokens": settings.generation_max_output_tokens,
+        "generation_temperature": settings.generation_temperature,
         "top_k": LIMIT, "index_phase": args.index_phase, "checkpoint": args.checkpoint,
         "metadata_source": "operator-declared checkpoint and phase; models and limits from runner settings",
         "parser": "commit3-v1", "chunker": "commit3-v1",

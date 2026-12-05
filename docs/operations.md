@@ -2,7 +2,7 @@
 
 ## Services and configuration
 
-Use the two Compose projects on one integration network. Mock KB runs the browser frontend, API, PostgreSQL, and private MinIO. Its optional webhook worker reduces synchronization delay. The RAG stack runs the API, ingestion worker, PostgreSQL, and Qdrant. RAG needs outbound access to OpenRouter for document and query embeddings and model generation. The Compose databases and storage services stay on private networks.
+Use the two Compose projects on one integration network. Mock KB runs the browser frontend, API, PostgreSQL, and private MinIO. Its optional webhook worker reduces synchronization delay. The RAG stack runs the API, ingestion worker, PostgreSQL, Qdrant, and local CPU Ollama. Inference requires no external API after model provisioning. Follow [local inference](local-inference.md) first when reusing the standalone model volume or migrating an existing embedding index. The Compose databases and storage services stay on private networks.
 
 Use each repository's `.env.example` for variable names and keep actual values in backend configuration. The normal host endpoints are Mock KB frontend `http://localhost:5173`, Mock KB backend `http://127.0.0.1:8000`, and RAG API `http://127.0.0.1:8001`. Containers use Compose service DNS and port 8000 for backend calls.
 
@@ -12,7 +12,7 @@ Use each repository's `.env.example` for variable names and keep actual values i
 | Backend connectivity | Mock KB Compose attaches its backend to external `mock-kb-network` as `mock-kb-api`. On RAG use the same `RAG_EXTERNAL_NETWORK` and set `RAG_MOCK_KB_BASE_URL=http://mock-kb-api:8000` for local Compose. Mock KB uses `RAG_API_ORIGIN=http://api:8000` if that DNS name identifies the intended RAG API. |
 | Internal user identity | Set the same `RAG_IDENTITY_JWT_SECRET`, issuer, and audience on both backends. The example issuer and audience differ between repositories. Choose one pair and set it explicitly on both. |
 | Integration and notifications | Provision a read-only service token in the intended Mock KB database and set `RAG_MOCK_KB_SERVICE_TOKEN` on RAG. For webhooks, configure the destination, exact allowed host, and matching signing keys using the [synchronization runbook](synchronization.md) and `confluence-rag/docs/integration.md`. Use private/HTTP exceptions only for trusted local development. |
-| RAG storage and provider | Set `RAG_POSTGRES_*`, `RAG_QDRANT_URL`, `RAG_OPENROUTER_API_KEY`, and the approved embedding and generation routes. The embedding model, dimensions, and fingerprint must match the selected index. |
+| RAG storage and provider | Set `RAG_POSTGRES_*`, `RAG_QDRANT_URL`, `RAG_OLLAMA_BASE_URL`, and the selected local embedding and generation models. Do not retain stale OpenRouter provider/model/response-model overrides when migrating `.env`. The embedding model, dimensions, and fingerprint must match the selected index. |
 
 Keep tokens and keys out of browser configuration, shell history, screenshots, and shared logs. Record newly provisioned tokens in protected storage when issued. Coordinate a JWT secret change and restart both backends. Rotate webhook keys with the documented overlap period and revoke superseded service tokens after switching and verifying the consumer. Use separate credentials for isolated demo environments.
 
@@ -27,7 +27,7 @@ Keep tokens and keys out of browser configuration, shell history, screenshots, a
    docker compose ps --all
    ```
 
-   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant to be healthy. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
+   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant and Ollama to be healthy. Model provisioning is separate from server health. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
 3. Check both stacks from the host, substituting any configured ports.
 
    ```bash
@@ -35,9 +35,10 @@ Keep tokens and keys out of browser configuration, shell history, screenshots, a
    curl --fail http://127.0.0.1:8001/health
    curl --fail http://127.0.0.1:8001/ready
    curl --fail http://127.0.0.1:8001/ready/index
+   curl --fail http://127.0.0.1:8001/ready/inference
    ```
 
-   Mock KB health covers PostgreSQL and MinIO. RAG health checks process liveness, `/ready` checks PostgreSQL and Qdrant, and `/ready/index` checks the ready hybrid route and collection schema. Check ingestion progress and provider availability separately.
+   Mock KB health covers PostgreSQL and MinIO. RAG health checks process liveness, `/ready` checks PostgreSQL and Qdrant, and `/ready/index` checks the ready hybrid route and collection schema. `/ready/inference` checks that both configured models exist without loading them; run the local smoke check to verify actual inference. Missing models do not prevent API liveness or provisioning operations.
 4. Confirm collection routing and ingestion progress. The routing-aware worker requires an initialized route. For a completed legacy dense bootstrap, use the [hybrid migration runbook](hybrid-index-migration.md) before relying on search. For a blank deployment, use the fresh hybrid initialization procedure below. `/ready/index` and retrieval remain unavailable until bootstrap and readiness checks complete.
 
 ## Fresh hybrid installation
@@ -83,8 +84,12 @@ From the RAG root, use `docker compose logs --tail=100 api worker migrate` and `
 | 502 | The direct RAG QA API rejected model output after allowed retries. The Mock KB proxy can return 502 for an unexpected upstream rejection and maps upstream RAG 5xx to a generic 503. Check the failing hop and safe diagnostics. |
 | 503 | Check dependency health, hybrid routing, backend connectivity, identity settings, and request deadlines. Also check provider quota or availability using approved diagnostics. A generic 503 leaves the cause unknown. |
 
-For OpenRouter, check the operation (ingestion embedding, query embedding, or generation), route, account quota, and safe failure category. Confirm embedding model identity and dimensions against the active fingerprint. A confirmed 429 can trigger bounded adapter or orchestration retries according to the call path. Let the retry window expire or wait for quota to recover before retrying manually. Use the [sparse evaluation](evaluation.md) to verify retrieval independently of OpenRouter. The browser chat uses hybrid QA and depends on provider availability.
-
+For Ollama, check `docker compose exec -T ollama ollama list`, model names,
+`/ready/inference`, CPU/RAM pressure, request deadlines, and the safe failure
+category. No model is pulled or provider selected automatically. A missing model
+or local server failure is a dependency failure, never an insufficient-evidence
+answer. Sparse search can test retrieval without model inference. See the
+[CPU and timeout guidance](local-inference.md) before changing deadlines.
 ## Backup and recovery
 
 Use the [hybrid migration recovery procedure](hybrid-index-migration.md#recovery) for routing and Qdrant recovery, the [ingestion runbook](initial-ingestion.md#run-and-recover) for resuming replay, and the persistence and private storage sections of `confluence-rag/docs/deployment.md` for Mock KB PostgreSQL and MinIO. Protect and verify restorable backups of both databases, Qdrant, and attachment storage. Rehearse restores in isolation and confirm matching content, routing, and checkpoints before reopening search. Preserve named volumes during restarts and use the documented checkpoint recovery path. See [conversation retention](conversations.md#concurrency-and-retention) for conversation and backup retention responsibilities.

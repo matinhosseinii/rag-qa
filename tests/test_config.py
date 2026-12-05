@@ -116,7 +116,7 @@ def test_ingestion_reliability_defaults_are_bounded() -> None:
     assert settings.embedding_rate_limit_max_cumulative_wait_seconds == 120
     assert settings.embedding_min_request_interval_seconds == 0
     assert settings.ingestion_wakeup_poll_seconds <= settings.ingestion_poll_seconds
-    assert settings.ingestion_transient_max_retries == 5
+    assert settings.ingestion_transient_max_retries == 1
     assert settings.mock_kb_webhook_max_body_bytes == 4096
 
 
@@ -150,6 +150,7 @@ def test_local_defaults_need_no_external_credentials(monkeypatch):
     assert settings.embedding_provider == settings.generation_provider == "ollama"
     assert settings.embedding_model == "qwen3-embedding:0.6b"
     assert settings.embedding_dimensions == 1024 and settings.embedding_batch_size == 2
+    assert settings.embedding_model_max_input_tokens == 4096
     assert settings.generation_model == "qwen3:4b-instruct-2507-q4_K_M"
     assert settings.generation_max_output_tokens == 512
 

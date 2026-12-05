@@ -1,43 +1,33 @@
 # Versioned indexing and initial ingestion
 
-## OpenRouter embeddings
+## Local embeddings
 
-Set `RAG_OPENROUTER_API_KEY` to a backend-only OpenRouter key. It is independent
-from `RAG_MOCK_KB_SERVICE_TOKEN` and must never be exposed to a browser or logged.
-The worker sends normalized organizational chunk text to OpenRouter, so deploying
-this configuration explicitly authorizes external disclosure to OpenRouter and
-the selected model provider. Review organizational policy and provider retention,
-privacy, and regional terms before ingestion.
+The default provider is Ollama 0.13.5 with `qwen3-embedding:0.6b`, 1024 dimensions,
+and batches of 2. Use [local provisioning and re-embedding](local-inference.md)
+for standalone-volume reuse and switching an existing index. No external API
+credential is needed. Native `/api/embed` returns an ordered `embeddings` list;
+the adapter validates exact model identity, count, dimensions, finite numeric
+values, and nonzero vectors. It sends `truncate:false` and never clips source text.
 
-The verified request model is `nvidia/nemotron-3.5-embed-1b:free`. OpenRouter's
-verified response identifies it as `nvidia/nemotron-3.5-embed-1b`, with 2048
-dimensions. These identities are configured separately and compared exactly;
-the application does not strip `:free` or accept arbitrary aliases. Pricing,
-free-tier eligibility, rate limits, dimensions, and model
-availability can change. Verify all of them in OpenRouter immediately before use;
-the `:free` suffix alone is not proof of zero cost. If the selected model is not
-available under acceptable terms, stop and explicitly configure another approved
-model and matching dimensions. The application never switches providers or falls
-back to a paid model.
+Character, batch, request/response byte, phase timeout, and overall deadline
+limits remain enforced. Ollama enforces the actual model context with truncation
+disabled. Source parsing keeps Persian yeh/kaf normalization, ZWNJ and English
+identifiers unchanged. The sparse analyzer and RRF algorithm are unchanged.
 
-OpenRouter model tokenization is not available locally in this milestone. The
-configured `RAG_EMBEDDING_MODEL_MAX_INPUT_TOKENS` records the reviewed provider
-limit but is not claimed as exact local token enforcement. Inputs instead fail
-closed against conservative per-input character, total-batch character, encoded
-request-byte, batch-count, response-byte, phase-timeout, and overall-deadline
-limits. Text is never silently truncated.
-
-The embedding fingerprint includes a schema version, provider, exact requested
-route (including `:free`), exact expected response identity, dimensions, encoding
-format, configured input metadata, and prefixes. Changing any fingerprinted
-setting creates a different Qdrant collection and forces new document generations;
-embeddings from different fingerprints cannot mix.
+Fingerprint schema version 2 and canonical hashing are preserved. The identity
+includes provider, exact request/response model names, dimensions, input limits,
+document/query prefixes and encoding/normalization policy (`float32-l2` for
+Ollama's normalized native output; legacy OpenRouter retains `float`). Operational
+batch size, thread count and timeouts do not change vector meaning. Equal
+embedding dimensions never imply compatibility. Replacing model artifacts under
+the same mutable tag requires an explicit new model tag and reindex; record the
+model digest from `python -m rag.verify_local` before deployment.
 
 ## Run and recover
 
 Apply Alembic migrations, then start `rag-worker`. On its first run it records the
 change-feed checkpoint, resumes any stored scan cursor, indexes every enumerated
-document, and replays changes after the checkpoint. The OpenRouter adapter makes
+document, and replays changes after the checkpoint. The provider adapter makes
 exactly one HTTP attempt. The ingestion orchestrator retries only typed HTTP 429
 rate limits, using a valid `Retry-After` delay when present or bounded exponential
 backoff with jitter otherwise. Retry count and cumulative waiting are capped.
@@ -49,7 +39,7 @@ defer the next synchronization attempt to the periodic interval.
 
 `RAG_EMBEDDING_MIN_REQUEST_INTERVAL_SECONDS` optionally paces requests when an
 observed provider limit justifies doing so; its zero default adds no delay. The
-requested `:free` route and its fingerprint remain unchanged across every retry.
+configured model identity and its fingerprint remain unchanged across every retry.
 
 Scan cursor and `scanned_count` are committed only after every document in a
 listing page succeeds. Consequently, `scanned_count` means documents in fully
@@ -81,7 +71,7 @@ Embedding diagnostics use the following stable, non-sensitive failure codes:
 
 | Failure code | Meaning |
 |---|---|
-| `embedding_authentication_failed` | OpenRouter rejected authentication or authorization. |
+| `embedding_authentication_failed` | The provider rejected authentication or authorization. |
 | `embedding_rate_limited` | A typed rate-limit error outside an exhausted ingestion retry cycle. |
 | `embedding_rate_limit_exhausted` | Bounded HTTP 429 retries or their cumulative wait budget were exhausted. |
 | `embedding_timeout` | The embedding request exceeded a configured timeout or deadline. |
@@ -104,15 +94,11 @@ pytest
 rag-worker
 ```
 
-To change models, stop the worker and update `RAG_EMBEDDING_MODEL`,
-`RAG_EMBEDDING_RESPONSE_MODEL`, and `RAG_EMBEDDING_DIMENSIONS` (plus reviewed
-limits). Verify both identities, pricing, and availability, then restart. Existing
-ready generations have a different fingerprint and are reindexed rather than reused.
+To change embedding models, use the explicit [re-embedding procedure](local-inference.md).
+Restarting with changed settings alone does not migrate PostgreSQL routing.
 
 ## Limitations
 
-No exact OpenRouter tokenizer is bundled, and Persian retrieval quality for the
-selected model is unverified. Free-tier capacity may disappear or rate-limit
-ingestion. Continuous webhook-driven synchronization is described in
-`docs/synchronization.md`; sparse retrieval remains Commit 6 and answer generation
-remains Commit 7. PDF OCR remains disabled.
+Retrieval quality and abstention need a human-reviewed Persian evaluation. Model
+artifacts must be provisioned before normal offline operation. PDF OCR remains
+disabled. Continuous synchronization is described in [synchronization](synchronization.md).

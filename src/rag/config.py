@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     embedding_response_model: str | None = None
     embedding_dimensions: int = Field(default=1024, ge=1)
     embedding_distance: Literal["cosine"] = "cosine"
-    embedding_model_max_input_tokens: int = Field(default=32_768, ge=1)
+    embedding_model_max_input_tokens: int = Field(default=4096, ge=1)
     embedding_max_input_characters: int = Field(default=16_000, ge=1)
     embedding_max_batch_characters: int = Field(default=64_000, ge=1)
     embedding_max_request_bytes: int = Field(default=262_144, ge=1)
@@ -112,7 +112,7 @@ class Settings(BaseSettings):
     ingestion_change_page_size: int = Field(default=500, ge=1, le=500)
     ingestion_poll_seconds: float = Field(default=30.0, gt=0)
     ingestion_wakeup_poll_seconds: float = Field(default=1.0, gt=0, le=30)
-    ingestion_transient_max_retries: int = Field(default=5, ge=0, le=20)
+    ingestion_transient_max_retries: int = Field(default=1, ge=0, le=20)
     ingestion_retry_base_seconds: float = Field(default=1.0, gt=0)
     ingestion_retry_max_seconds: float = Field(default=30.0, gt=0)
     ingestion_cleanup_obsolete_generations: bool = True

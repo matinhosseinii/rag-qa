@@ -233,3 +233,19 @@ async def test_inference_readiness_checks_models_without_loading(monkeypatch, mo
         with pytest.raises(HTTPException) as error:
             await routes.inference_ready()
         assert error.value.status_code == expected
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("kind", ["embedding", "generation"])
+async def test_overall_deadline_bounds_a_stalled_provider(kind):
+    async def stalled(request):
+        await asyncio.Event().wait()
+    async with httpx.AsyncClient(base_url="http://ollama:11434", transport=httpx.MockTransport(stalled)) as client:
+        if kind == "embedding":
+            provider = create_embedding_provider(settings(embedding_request_deadline_seconds=.01), http_client=client)
+            with pytest.raises(EmbeddingTimeoutError):
+                await provider.embed_query("text")
+        else:
+            provider = create_generation_provider(settings(generation_request_deadline_seconds=.01), client=client)
+            with pytest.raises(GenerationUnavailable, match="timeout"):
+                await provider.generate("question", [])

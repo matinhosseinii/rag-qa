@@ -17,3 +17,4 @@ benchmarks/results/
 .cache/docling-models/
 benchmarks/model-artifacts/
 
+.local-backups/

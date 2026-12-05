@@ -1,5 +1,9 @@
 # Secure Confluence RAG — Phase 2 Technical Specification
 
+> Provider amendment (2026-12-05): the local Ollama migration supersedes the
+> original OpenRouter selection. See [local inference](docs/local-inference.md)
+> for the selected models, actual statements-based output contract, and deployment.
+
 **Status:** Approved design baseline (Sections 1–10); unresolved implementation choices explicitly marked pending.  
 **Scope:** Persian-first, security-focused RAG MVP over the independently deployed Mock Knowledge Base (Mock KB). Prioritize authorization, retrieval quality, grounded answers, and reliability over synchronization latency and UI polish.
 

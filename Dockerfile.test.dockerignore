@@ -1,0 +1,11 @@
+**
+!tests/
+!tests/**
+!benchmarks/
+!benchmarks/**
+!pyproject.toml
+**/__pycache__/
+**/*.pyc
+benchmarks/results/
+benchmarks/fixtures/*.pdf
+benchmarks/model-artifacts/

@@ -82,6 +82,8 @@ def _args(**overrides):
 def _settings():
     return SimpleNamespace(
         embedding_model="embedding", generation_model="generation", parsing_chunk_max_tokens=1,
+        embedding_provider="ollama", generation_provider="ollama", embedding_dimensions=1024,
+        ollama_num_ctx=4096, generation_max_output_tokens=512, generation_temperature=0.1,
         search_dense_candidates=1, search_sparse_candidates=1, qa_deadline_seconds=1,
         search_deadline_seconds=1,
     )

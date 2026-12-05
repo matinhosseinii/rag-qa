@@ -19,7 +19,7 @@ Treat the answer as untrusted plain text. The response is non-streaming and
 uses `Cache-Control: no-store`. No conversation or answer is stored in this milestone.
 
 Valid statuses are `answered`, `partial`, `conflicting_evidence`, and
-`insufficient_evidence`. A successful retrieval that leaves no selected chunks
+`insufficient_evidence`. A successful retrieval with no eligible chunks
 produces a localized deterministic abstention (`generation_source: system`)
 without a generation request. The model may abstain when the supplied evidence
 is irrelevant or incomplete. Partial answers give supported statements and
@@ -32,8 +32,11 @@ supported or that a conflict is real. Evaluate these properties independently.
 
 The existing retrieval pipeline provides eligible chunks in rank order.
 The QA service deduplicates chunks and selects at most five complete chunks,
-two per document and 12,000 evidence characters total. Oversized chunks are
-skipped. Only request-local labels and selected chunk text accompany the
+two per document and 12,000 evidence characters total. Whole chunks are skipped when oversized. A conservative UTF-8 byte token bound
+accounts for the serialized question (including resolved conversation context),
+system prompt, evidence labels and text, template reserve, and output allowance.
+If eligible evidence exists but none fits, QA fails with a context-budget error
+instead of claiming insufficient evidence. No chunk text is silently truncated. Only request-local labels and selected chunk text accompany the
 question in the model's user message.
 
 Before each generation attempt and again before publication, the service
@@ -52,22 +55,27 @@ validation reduce risk without guaranteeing prompt-injection immunity.
 
 ## Provider and failures
 
-The default generation route is `baidu/ernie-5.5-flash-preview:free`. It
-shares the OpenRouter base URL and key with embedding and has independent
-model and timeout settings. The adapter requests strict JSON Schema, disables
-provider fallback, requests no data collection, and optionally requires ZDR
-with `RAG_GENERATION_REQUIRE_ZDR=true`. These settings do not independently
-verify provider retention or processing terms. This route is approved only
-for synthetic Mock KB development. The question and selected evidence leave
-the service, so wider use requires an organizational data-handling review.
+The default is local `qwen3:4b-instruct-2507-q4_K_M` through Ollama native
+`/api/chat`, with the original system prompt and Pydantic `ModelAnswer` JSON
+schema (`status`, `statements[{text,evidence_ids}]`). There are no model tools.
+Requests are non-streaming, temperature 0.1, 4096 context, and 512 output tokens.
+The pinned runtime accepts `think:false`, `truncate:false`, and `shift:false`;
+the selected Instruct model has no thinking capability. Responses must identify
+the expected model, finish with `done:true`/`done_reason:stop`, and fit their
+reported token counts. A response at the output limit is rejected even if JSON
+parses. Tool calls, thinking payloads, malformed JSON and invalid references fail.
 
-The default 120-second QA deadline reserves the final 15 seconds for
-reauthorization. Generation has a separate 90-second request limit and a
-15-second connection timeout. Output is bounded to 2,000 tokens and 64 KiB of
-provider response bytes. One malformed-output retry and one rate-limit retry
-are allowed by default. A valid `Retry-After` delay is honored within the
-remaining time and configured wait cap. Authentication, provider policy or
-schema-request rejection, transport errors, and timeouts are not retried.
+QA has a 420-second total deadline, with 15 seconds reserved for final checks.
+Embedding requests have a 120-second limit; generation has a 270-second limit
+and 240-second read timeout. One malformed-output retry is allowed within the
+same total deadline. Transport failures and missing models are not generation
+retries; rate-limit retries default to zero. Response bytes remain capped at
+64 KiB. This bounds CPU work and keeps provider errors distinct from abstention.
+See [local inference](local-inference.md) for BFF timeout coordination, memory
+limits, model lifetimes, and the deliberately conservative prompt bound.
+
+The legacy OpenRouter adapter remains available only through explicit provider
+selection, credentials, and model configuration; it never serves as a fallback.
 
 | HTTP | Meaning |
 |---|---|

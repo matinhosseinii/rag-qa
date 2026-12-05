@@ -47,7 +47,7 @@ failure record.
 Typed transient Mock KB, Qdrant, and embedding-provider failures receive bounded
 exponential retries. Permanent authentication, authorization, schema, and input
 failures pause the worker until an operator corrects the cause and restarts it.
-OpenRouter's existing bounded 429/`Retry-After` policy remains in force. After
+The bounded 429/`Retry-After` policy remains available, with zero automatic rate-limit retries by default for local Ollama. After
 429 exhaustion or a transient retry batch, synchronization can resume at the
 next periodic interval with the wake-up still pending.
 
@@ -83,3 +83,5 @@ Verify a valid producer delivery returns 202, an invalid/stale signature returns
 401, and `synchronization_wakeups`, `webhook_deliveries`,
 `ingestion_bootstraps`, and `change_feed_failures` reflect expected durable state.
 Stop and restart the worker with a pending wake-up to confirm recovery.
+
+CPU inference and interrupted shutdown behavior are described in [local inference](local-inference.md).
