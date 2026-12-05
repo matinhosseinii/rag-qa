@@ -101,11 +101,11 @@ class _EmbeddingResponse(BaseModel):
 def embedding_identity(settings: Settings) -> EmbeddingIdentity:
     return EmbeddingIdentity(
         fingerprint_schema_version=2,
-        provider="openrouter",
+        provider=settings.embedding_provider,
         model=settings.embedding_model,
-        response_model=settings.embedding_response_model,
+        response_model=settings.embedding_response_model or settings.embedding_model,
         dimensions=settings.embedding_dimensions,
-        encoding_format="float",
+        encoding_format="float" if settings.embedding_provider == "openrouter" else "float32-l2",
         model_max_input_tokens=settings.embedding_model_max_input_tokens,
         conservative_max_input_characters=settings.embedding_max_input_characters,
         document_prefix=settings.embedding_document_prefix,
@@ -113,8 +113,8 @@ def embedding_identity(settings: Settings) -> EmbeddingIdentity:
     )
 
 
-class OpenRouterEmbeddingProvider(EmbeddingProvider):
-    """Bounded OpenRouter adapter. It performs exactly one HTTP attempt."""
+class _HTTPEmbeddingProvider(EmbeddingProvider):
+    """Bounded HTTP adapter. It performs exactly one HTTP attempt."""
 
     def __init__(
         self,
@@ -124,10 +124,10 @@ class OpenRouterEmbeddingProvider(EmbeddingProvider):
     ) -> None:
         self.settings = settings
         self.identity = embedding_identity(settings)
-        self._base_url = httpx.URL(str(settings.openrouter_base_url).rstrip("/") + "/")
+        self._base_url = httpx.URL(str(self.base_url(settings)).rstrip("/") + "/")
         self._owns_client = http_client is None
         if http_client is not None and str(http_client.base_url).rstrip("/") != str(self._base_url).rstrip("/"):
-            raise ValueError("Injected HTTP client base URL must match OpenRouter URL")
+            raise ValueError("Injected HTTP client base URL must match provider URL")
         self._client = http_client or httpx.AsyncClient(
             base_url=self._base_url,
             timeout=httpx.Timeout(
@@ -136,10 +136,10 @@ class OpenRouterEmbeddingProvider(EmbeddingProvider):
                 write=settings.embedding_write_timeout_seconds,
                 pool=settings.embedding_pool_timeout_seconds,
             ),
-            follow_redirects=False,
+            follow_redirects=False, trust_env=False,
         )
 
-    async def __aenter__(self) -> "OpenRouterEmbeddingProvider": return self
+    async def __aenter__(self) -> "_HTTPEmbeddingProvider": return self
 
     async def __aexit__(self, exc_type: type[BaseException] | None, exc_value: BaseException | None, traceback: TracebackType | None) -> None:
         await self.aclose()
@@ -166,70 +166,67 @@ class OpenRouterEmbeddingProvider(EmbeddingProvider):
             raise EmbeddingInputError("embedding input exceeds the conservative character limit")
         if sum(len(text) for text in inputs) > self.settings.embedding_max_batch_characters:
             raise EmbeddingInputError("embedding batch exceeds the conservative character limit")
-        payload = {
-            "model": self.identity.model,
-            "input": inputs,
-            "encoding_format": self.identity.encoding_format,
-            "dimensions": self.identity.dimensions,
-        }
+        payload = self.request_payload(inputs)
         encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
         if len(encoded) > self.settings.embedding_max_request_bytes:
             raise EmbeddingInputError("embedding request exceeds the byte limit")
         content = await self._post(encoded)
-        try:
-            decoded = json.loads(content)
-            response = _EmbeddingResponse.model_validate(decoded)
-        except (json.JSONDecodeError, UnicodeDecodeError, ValidationError) as exc:
-            raise EmbeddingMalformedResponseError("OpenRouter returned a malformed embedding response") from exc
-        if response.model != self.identity.response_model:
-            raise EmbeddingValidationError("OpenRouter returned a different embedding model identity")
-        return self._ordered_vectors(response.data, len(inputs))
+        return self.response_vectors(content, len(inputs))
+
+    def base_url(self, settings):
+        raise NotImplementedError
+
+    def request_payload(self, inputs):
+        raise NotImplementedError
+
+    def response_vectors(self, content, expected_count):
+        raise NotImplementedError
 
     async def _post(self, encoded: bytes) -> bytes:
         headers = {
-            "Authorization": "Bearer " + self.settings.openrouter_api_key.get_secret_value(),
             "Content-Type": "application/json",
             "Accept": "application/json",
         }
+        headers.update(self.authorization_headers())
         try:
             async with asyncio.timeout(self.settings.embedding_request_deadline_seconds):
-                async with self._client.stream("POST", "embeddings", headers=headers, content=encoded) as response:
+                async with self._client.stream("POST", self.endpoint, headers=headers, content=encoded, follow_redirects=False) as response:
                     self._raise_for_status(response)
                     content = bytearray()
                     async for chunk in response.aiter_bytes(chunk_size=64 * 1024):
                         if len(content) + len(chunk) > self.settings.embedding_max_response_bytes:
-                            raise EmbeddingMalformedResponseError("OpenRouter embedding response exceeded the size limit")
+                            raise EmbeddingMalformedResponseError("Embedding response exceeded the size limit")
                         content.extend(chunk)
                     return bytes(content)
         except EmbeddingError:
             raise
         except (httpx.TimeoutException, TimeoutError) as exc:
-            raise EmbeddingTimeoutError("OpenRouter embedding request timed out") from exc
+            raise EmbeddingTimeoutError("Embedding request timed out") from exc
         except httpx.RequestError as exc:
-            raise EmbeddingProviderUnavailableError("OpenRouter embedding provider is unavailable") from exc
+            raise EmbeddingProviderUnavailableError("Embedding provider is unavailable") from exc
 
     def _raise_for_status(self, response: httpx.Response) -> None:
         status = response.status_code
         if 200 <= status < 300: return
         if status in {401, 403}:
-            raise EmbeddingAuthenticationError("OpenRouter rejected embedding authentication")
+            raise EmbeddingAuthenticationError("Embedding provider rejected embedding authentication")
         if status == 429:
             raise EmbeddingRateLimitError(
-                "OpenRouter embedding rate limit exceeded",
+                "Embedding rate limit exceeded",
                 retry_after=response.headers.get("retry-after"),
             )
-        if status >= 500:
-            raise EmbeddingProviderUnavailableError("OpenRouter embedding provider is unavailable")
-        raise EmbeddingMalformedResponseError(f"OpenRouter rejected the embedding request with HTTP {status}")
+        if status >= 500 or status == 404:
+            raise EmbeddingProviderUnavailableError("Embedding provider is unavailable")
+        raise EmbeddingMalformedResponseError(f"Embedding provider rejected the embedding request with HTTP {status}")
 
     def _ordered_vectors(self, items: Sequence[_EmbeddingItem], expected_count: int) -> list[list[float]]:
         by_index: dict[int, list[float]] = {}
         for item in items:
             if item.index in by_index:
-                raise EmbeddingMalformedResponseError("OpenRouter returned a duplicate embedding index")
+                raise EmbeddingMalformedResponseError("Embedding provider returned a duplicate embedding index")
             by_index[item.index] = item.embedding
         if set(by_index) != set(range(expected_count)):
-            raise EmbeddingMalformedResponseError("OpenRouter embedding indices do not match request ordering")
+            raise EmbeddingMalformedResponseError("Embedding indices do not match request ordering")
         vectors = [by_index[index] for index in range(expected_count)]
         for vector in vectors:
             if len(vector) != self.identity.dimensions:
@@ -238,7 +235,71 @@ class OpenRouterEmbeddingProvider(EmbeddingProvider):
                 raise EmbeddingValidationError("embedding vector contains non-finite values")
         return vectors
 
+
+class OpenRouterEmbeddingProvider(_HTTPEmbeddingProvider):
+    endpoint = "embeddings"
+
+    def base_url(self, settings):
+        return settings.openrouter_base_url
+
+    def authorization_headers(self):
+        return {"Authorization": "Bearer " + self.settings.openrouter_api_key.get_secret_value()}
+
+    def request_payload(self, inputs):
+        return {"model": self.identity.model, "input": inputs,
+                "encoding_format": self.identity.encoding_format, "dimensions": self.identity.dimensions}
+
+    def response_vectors(self, content, expected_count):
+        try:
+            response = _EmbeddingResponse.model_validate_json(content)
+        except ValidationError:
+            raise EmbeddingMalformedResponseError("Malformed embedding response") from None
+        if response.model != self.identity.response_model:
+            raise EmbeddingValidationError("Unexpected embedding model identity")
+        return self._ordered_vectors(response.data, expected_count)
+
+
+class _OllamaEmbeddingResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore", strict=True)
+    model: str = Field(min_length=1)
+    embeddings: list[list[float]]
+
+
+class OllamaEmbeddingProvider(_HTTPEmbeddingProvider):
+    endpoint = "api/embed"
+
+    def base_url(self, settings):
+        return settings.ollama_base_url
+
+    def authorization_headers(self):
+        return {}
+
+    def request_payload(self, inputs):
+        return {
+            "model": self.identity.model, "input": inputs, "truncate": False,
+            "keep_alive": self.settings.ollama_keep_alive_seconds,
+            "options": {"num_ctx": self.settings.embedding_model_max_input_tokens,
+                        "num_thread": self.settings.ollama_num_thread, "num_gpu": 0},
+        }
+
+    def response_vectors(self, content, expected_count):
+        try:
+            response = _OllamaEmbeddingResponse.model_validate_json(content)
+        except ValidationError:
+            raise EmbeddingMalformedResponseError("Malformed embedding response") from None
+        if response.model != self.identity.response_model:
+            raise EmbeddingValidationError("Unexpected embedding model identity")
+        if len(response.embeddings) != expected_count:
+            raise EmbeddingMalformedResponseError("Embedding vector count mismatch")
+        vectors = self._ordered_vectors([
+            _EmbeddingItem(index=i, embedding=vector)
+            for i, vector in enumerate(response.embeddings)
+        ], expected_count)
+        if any(not any(vector) for vector in vectors):
+            raise EmbeddingValidationError("Embedding vector is zero")
+        return vectors
+
+
 def create_embedding_provider(settings: Settings, *, http_client: httpx.AsyncClient | None = None) -> EmbeddingProvider:
-    if settings.embedding_provider == "openrouter":
-        return OpenRouterEmbeddingProvider(settings, http_client=http_client)
-    raise ValueError("unsupported embedding provider")
+    providers = {"ollama": OllamaEmbeddingProvider, "openrouter": OpenRouterEmbeddingProvider}
+    return providers[settings.embedding_provider](settings, http_client=http_client)

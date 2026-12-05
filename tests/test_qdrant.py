@@ -39,7 +39,7 @@ async def test_collection_initialization_uses_named_dense_vector_api() -> None:
         postgres_database="rag",
         postgres_user="rag",
         postgres_password="secret",
-        embedding_dimensions=2048,
+        embedding_dimensions=1024,
     )
     client = Mock()
     client.collection_exists.return_value = False
@@ -48,7 +48,7 @@ async def test_collection_initialization_uses_named_dense_vector_api() -> None:
             params=SimpleNamespace(
                 vectors={
                     VersionedQdrantIndex.DENSE_VECTOR: SimpleNamespace(
-                        size=2048,
+                        size=1024,
                         distance=models.Distance.COSINE,
                     )
                 }
@@ -64,6 +64,6 @@ async def test_collection_initialization_uses_named_dense_vector_api() -> None:
     create_call = client.create_collection.call_args.kwargs
     assert create_call["collection_name"] == expected_collection
     dense = create_call["vectors_config"][VersionedQdrantIndex.DENSE_VECTOR]
-    assert dense.size == 2048
+    assert dense.size == 1024
     assert dense.distance == models.Distance.COSINE
     assert client.create_payload_index.call_count == 4

@@ -20,6 +20,7 @@ from rag.embedding import (
 
 def settings(**values) -> Settings:
     defaults = dict(
+        embedding_provider="openrouter",
         postgres_host="db",
         postgres_database="rag",
         postgres_user="rag",
@@ -147,7 +148,7 @@ async def test_verified_route_rejects_unconfigured_response_identity(unexpected)
 def test_missing_or_invalid_api_key_is_rejected(monkeypatch) -> None:
     monkeypatch.delenv("RAG_OPENROUTER_API_KEY", raising=False)
     with pytest.raises(ValidationError):
-        Settings(_env_file=None, postgres_host="db", postgres_database="rag", postgres_user="rag", postgres_password="secret")
+        Settings(_env_file=None, embedding_provider="openrouter", postgres_host="db", postgres_database="rag", postgres_user="rag", postgres_password="secret")
     with pytest.raises(ValidationError):
         settings(openrouter_api_key="short")
 

@@ -461,7 +461,7 @@ async def test_live_permissions_and_generation_trimming_on_scratch_index(resourc
         async with httpx.AsyncClient(
             base_url=str(settings.openrouter_base_url), transport=httpx.MockTransport(fake_generation),
         ) as generation_http:
-            monkeypatch.setattr(qa, "OpenRouterGeneration",
+            monkeypatch.setattr(qa, "create_generation_provider",
                                 lambda settings: OpenRouterGeneration(settings, client=generation_http))
             generated = await qa.ask(settings, query, engineering,
                                      asyncio.get_running_loop().time() + settings.qa_deadline_seconds)

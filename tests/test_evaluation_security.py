@@ -70,7 +70,7 @@ async def controlled_qa(monkeypatch, text, query, respond):
 
     async with httpx.AsyncClient(base_url=str(settings.openrouter_base_url),
                                  transport=httpx.MockTransport(handle)) as client:
-        monkeypatch.setattr(qa, "OpenRouterGeneration",
+        monkeypatch.setattr(qa, "create_generation_provider",
                             lambda settings: OpenRouterGeneration(settings, client=client))
         return await qa.ask(settings, retrieval.SearchRequest(query=query), uuid4(),
                             asyncio.get_running_loop().time() + settings.qa_deadline_seconds)

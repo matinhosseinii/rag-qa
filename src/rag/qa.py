@@ -14,7 +14,8 @@ from pydantic import BaseModel
 
 from rag.config import Settings
 from rag.generation import (
-    AnswerStatus, GenerationRateLimited, InvalidModelOutput, ModelAnswer, OpenRouterGeneration,
+    AnswerStatus, GenerationRateLimited, InvalidModelOutput, ModelAnswer, create_generation_provider,
+    prompt_token_bound, require_context_fit, GenerationUnavailable,
 )
 from rag.mock_kb.models import DocumentType
 from rag.retrieval import (
@@ -44,7 +45,7 @@ class QAResponse(BaseModel):
     citations: list[Citation]
 
 
-def select_evidence(settings: Settings, evidence: AuthorizedEvidence) -> AuthorizedEvidence:
+def select_evidence(settings: Settings, evidence: AuthorizedEvidence, query: str = "") -> AuthorizedEvidence:
     selected = []
     seen = set()
     per_document = {}
@@ -54,6 +55,11 @@ def select_evidence(settings: Settings, evidence: AuthorizedEvidence) -> Authori
         key = (identity.key, identity.chunk_id)
         length = len(chunk.hit.text)
         if key in seen or per_document.get(identity.key, 0) >= 2 or length > remaining:
+            continue
+        records = [{"id": f"E{i}", "text": item.hit.text}
+                   for i, item in enumerate([*selected, chunk], 1)]
+        if (settings.generation_provider == "ollama" and
+                prompt_token_bound(settings, query, records) + settings.generation_max_output_tokens > settings.ollama_num_ctx):
             continue
         seen.add(key)
         per_document[identity.key] = per_document.get(identity.key, 0) + 1
@@ -138,14 +144,18 @@ async def ask_with_manifest(settings: Settings, request: SearchRequest, user_id:
     loop = asyncio.get_running_loop()
     generation_cutoff = deadline - settings.qa_final_check_reserve_seconds
     async with asyncio.timeout_at(generation_cutoff):
-        evidence = select_evidence(settings, await retrieve_evidence(settings, request, user_id))
-        if not evidence.chunks:
+        retrieved = await retrieve_evidence(settings, request, user_id)
+        if not retrieved.chunks:
             return _abstain(request.query, "system"), {}
+        require_context_fit(settings, request.query, [])
+        evidence = select_evidence(settings, retrieved, request.query)
+        if not evidence.chunks:
+            raise GenerationUnavailable("evidence_exceeds_context_budget")
         manifest = {f"E{i}": chunk for i, chunk in enumerate(evidence.chunks, 1)}
         records = [{"id": label, "text": chunk.hit.text} for label, chunk in manifest.items()]
         malformed = rate_retries = 0
         wait_spent = 0.0
-        async with OpenRouterGeneration(settings) as provider:
+        async with create_generation_provider(settings) as provider:
             while True:
                 await revalidate_evidence(settings, user_id, evidence)
                 if recheck_context is not None:

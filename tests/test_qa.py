@@ -95,12 +95,12 @@ def dependencies(monkeypatch):
     provider.generate.return_value = answer("answered", ("HTTP_429 applies.", ["E1"]))
     monkeypatch.setattr(qa, "retrieve_evidence", retrieve)
     monkeypatch.setattr(qa, "revalidate_evidence", check)
-    monkeypatch.setattr(qa, "OpenRouterGeneration", lambda settings: provider)
+    monkeypatch.setattr(qa, "create_generation_provider", lambda settings: provider)
     return evidence, retrieve, check, provider
 
 
 async def run_qa():
-    settings = get_settings()
+    settings = get_settings().model_copy(update={"generation_rate_limit_max_retries": 1})
     return await qa.ask(settings, retrieval.SearchRequest(query="شبکه"), uuid4(),
                         asyncio.get_running_loop().time() + settings.qa_deadline_seconds)
 
