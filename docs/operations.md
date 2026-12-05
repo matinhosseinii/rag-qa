@@ -38,7 +38,39 @@ Keep tokens and keys out of browser configuration, shell history, screenshots, a
    ```
 
    Mock KB health covers PostgreSQL and MinIO. RAG health checks process liveness, `/ready` checks PostgreSQL and Qdrant, and `/ready/index` checks the ready hybrid route and collection schema. Check ingestion progress and provider availability separately.
-4. Confirm collection routing and ingestion progress. The routing-aware worker requires an initialized route. For a completed legacy dense bootstrap, use the [hybrid migration runbook](hybrid-index-migration.md) before relying on search. The documented cutover requires a populated legacy collection and an operator-controlled migration. For a blank deployment, plan the legacy bootstrap prerequisite or use a prepared, compatible synthetic snapshot before scheduling the demo.
+4. Confirm collection routing and ingestion progress. The routing-aware worker requires an initialized route. For a completed legacy dense bootstrap, use the [hybrid migration runbook](hybrid-index-migration.md) before relying on search. For a blank deployment, use the fresh hybrid initialization procedure below. `/ready/index` and retrieval remain unavailable until bootstrap and readiness checks complete.
+
+## Fresh hybrid installation
+
+Use this procedure only for a fresh RAG deployment with migrations through `20261204_0006`, no collection route, and no collection at the configured hybrid target name. Keep the configured embedding model, dimensions, and fingerprint unchanged. The target name is derived from the configured collection base, `hybrid_v1`, analyzer version, and full embedding fingerprint. A legacy dense collection or prepared snapshot is not required.
+
+Keep retrieval gated and stop and drain the RAG worker and any independent index writers. From the RAG root, with the API container running:
+
+```bash
+docker compose stop worker
+docker compose exec -T api rag-index-migrate --confirm-maintenance init-hybrid
+docker compose exec -T api rag-index-migrate status
+docker compose start worker
+```
+
+The explicit `--confirm-maintenance` flag is required. The action takes the existing synchronization lock, rejects any initialized route or existing target collection, creates the named dense/COSINE and lexical/IDF vectors with required keyword payload indexes, and validates the schema before committing the PostgreSQL route. The initial route has layout `hybrid_v1`, phase `reconciling`, revision 1, a publication timestamp, and no readiness timestamp. The worker can now perform its normal initial scan and replay. Retrieval stays unavailable during `reconciling`.
+
+Monitor worker logs and `ingestion_bootstraps` using [initial ingestion and recovery](initial-ingestion.md). After bootstrap completes and replay catches up, run:
+
+```bash
+docker compose exec -T api rag-index-migrate --confirm-maintenance ready
+docker compose exec -T api rag-index-migrate status
+```
+
+The existing `ready` action verifies completed bootstrap/replay since publication, absence of unresolved change-feed failures, active generation coverage and hybrid schema, and the live replay boundary. Success advances the route from `reconciling` to `ready` (revision 2) and enables retrieval. A failed readiness check leaves it in `reconciling`; resolve ingestion failures and retry `ready`. Later `pause` and `resume` use the existing `maintenance` → `reconciling` → `ready` workflow. Fresh initialization does not create a legacy collection for rollback.
+
+If initialization fails, stop writers and inspect `rag-index-migrate status` and the exact target collection before retrying. There is no cross-service transaction:
+
+- If no route and no target exist, retry `init-hybrid` after resolving the failure.
+- If the route was committed despite an interrupted response, `status` reports the hybrid `reconciling` route. Continue worker bootstrap and `ready`; repeating `init-hybrid` is rejected.
+- If a target was created but indexes, validation, or PostgreSQL publication failed, the collection is preserved and no route is published. A retry refuses the existing target, even if it appears empty or compatible. Initialization never adopts, overwrites, recreates, or deletes it. Preserve it for investigation and use a separately reviewed recovery or consistent restore procedure before retrying; there is no automatic orphan repair action. Do not insert a route manually or reset databases, collections, or volumes as a retry step.
+
+The legacy `init` and `copy` actions retain their existing migration behavior. Do not use them to recover an interrupted fresh initialization.
 
 ## Monitor and troubleshoot
 

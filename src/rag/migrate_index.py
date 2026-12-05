@@ -72,8 +72,11 @@ def checkpoint(session):
             bootstrap.completed_at)
 
 
-def create_target(client, name, dimensions):
-    if not client.collection_exists(name):
+def create_target(client, name, dimensions, *, require_absent=False):
+    exists = client.collection_exists(name)
+    require(not (require_absent and exists),
+            f"Fresh hybrid target already exists: {name}; inspect routing and collection before recovery")
+    if not exists:
         require(client.create_collection(
             name, vectors_config={"dense": models.VectorParams(size=dimensions, distance=models.Distance.COSINE)},
             sparse_vectors_config={"lexical": models.SparseVectorParams(modifier=models.Modifier.IDF)},
@@ -224,6 +227,18 @@ def operate(action, session, client, settings, fingerprint):
     base = settings.qdrant_collection
     legacy = collection_name(base, fingerprint, LEGACY)
     target = collection_name(base, fingerprint, HYBRID)
+    if action == "init-hybrid":
+        require(session.get(CollectionRoute, 1) is None, "Routing already initialized")
+        # Never adopt an existing collection, including an interrupted initialization.
+        # Leave any partially created target intact if validation or publication fails.
+        create_target(client, target, settings.embedding_dimensions, require_absent=True)
+        session.add(CollectionRoute(
+            id=1, collection_name=target, embedding_fingerprint=fingerprint,
+            layout_version=HYBRID, analyzer_version=ANALYZER, revision=1,
+            phase="reconciling", published_at=datetime.now(UTC), ready_at=None,
+        ))
+        session.commit()
+        return
     if action == "init":
         require(session.get(CollectionRoute, 1) is None, "Routing already initialized")
         validate_schema(client, legacy, settings.embedding_dimensions, hybrid=False)
@@ -287,7 +302,7 @@ def operate(action, session, client, settings, fingerprint):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("init", "pause", "copy", "resume", "ready", "status", "rollback"))
+    parser.add_argument("action", choices=("init", "init-hybrid", "pause", "copy", "resume", "ready", "status", "rollback"))
     parser.add_argument("--confirm-maintenance", action="store_true",
                         help="Confirm retrieval is gated and legacy/independent writers are stopped")
     args = parser.parse_args()
