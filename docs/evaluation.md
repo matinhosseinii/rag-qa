@@ -18,6 +18,14 @@ and may reflect a concurrent revocation. Keep the synthetic fixture stable
 during scored runs. The runner does not mutate conversations, permissions,
 documents, collections, or checkpoints.
 
+## Manual experiments
+
+See [manual evaluation and configuration experiments](manual-evaluation.md) for
+request planning, configurable top-K/QA retrieval mode, sanitized configuration
+snapshots, stricter worksheet compilation, and offline paired comparisons. These
+tools never apply configuration or run a sweep automatically. The existing
+30-case dataset and security scenarios are reused.
+
 ## Run from the repository root
 
 Use the project virtual environment and the settings matching the running
@@ -124,10 +132,12 @@ attack. FA-016 provides an opt-in live Markdown injection check.
 
 ## Metrics and human review
 
-- Recall@5 counts distinct relevant source documents in the top five chunk
-  positions. MRR@5 uses the original position of the first relevant chunk.
+- Recall@K (default K=5) counts distinct relevant source documents in the top K chunk
+  positions. MRR@K uses the original position of the first relevant chunk.
   Both omit cases with no relevant accessible gold source. Multi-source
-  coverage requires every gold source. Empty rate and authorized result
+  coverage requires every gold source. Precision@K uses relevant source-document
+  chunk positions divided by K, with unfilled positions counted nonrelevant. It
+  is a document-label proxy for chunk relevance. Empty rate and authorized result
   counts use successful retrievals, including distractors.
 - The QA runner validates result shape, citation labels and authorization,
   and records expected status agreement. These are structural checks.

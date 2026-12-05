@@ -2,6 +2,8 @@
 
 import argparse
 import asyncio
+import hashlib
+from functools import lru_cache
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 import json
@@ -27,8 +29,6 @@ from rag.mock_kb.client import MockKBClient
 from rag.mock_kb.errors import MockKBNotFoundError
 from rag.mock_kb.models import DocumentKey
 from rag.parsing import PyMuPDFParser
-from rag.qa import Citation, QAResponse
-from rag.retrieval import SearchHit, SearchResponse
 
 DATASET = Path(__file__).with_name("secure_rag_cases.json")
 MODES = ("sparse", "dense", "hybrid")
@@ -65,22 +65,51 @@ class SecurityFailure(Exception):
     pass
 
 
-class StrictHit(SearchHit):
-    model_config = ConfigDict(extra="forbid")
+@lru_cache
+def response_model(qa):
+    # Runtime schemas import database-backed orchestration. Keep offline planning,
+    # review and comparison independent of service credentials and persistence.
+    if qa:
+        from rag.qa import Citation, QAResponse
+
+        class StrictCitation(Citation):
+            model_config = ConfigDict(extra="forbid")
+
+        class StrictQA(QAResponse):
+            model_config = ConfigDict(extra="forbid")
+            citations: list[StrictCitation]
+
+        return StrictQA
+    from rag.retrieval import SearchHit, SearchResponse
+
+    class StrictHit(SearchHit):
+        model_config = ConfigDict(extra="forbid")
+
+    class StrictSearch(SearchResponse):
+        model_config = ConfigDict(extra="forbid")
+        results: list[StrictHit]
+
+    return StrictSearch
 
 
-class StrictSearch(SearchResponse):
-    model_config = ConfigDict(extra="forbid")
-    results: list[StrictHit]
+def dataset_digest(dataset):
+    return hashlib.sha256(json.dumps(dataset, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
 
 
-class StrictCitation(Citation):
-    model_config = ConfigDict(extra="forbid")
-
-
-class StrictQA(QAResponse):
-    model_config = ConfigDict(extra="forbid")
-    citations: list[StrictCitation]
+def plan(args, dataset):
+    qa = args.mode == "qa"
+    cases = select_cases(dataset, args.case_ids, qa=qa)
+    modes = [getattr(args, "qa_retrieval_mode", "hybrid")] if qa else list(args.retrieval_modes)
+    requests = len(cases) * len(modes)
+    return {
+        "selected_case_ids": [case["id"] for case in cases],
+        "selected_case_count": len(cases), "retrieval_modes": modes,
+        "top_k": getattr(args, "top_k", LIMIT), "planned_requests": requests,
+        "logical_query_embeddings": len(cases) * sum(mode != "sparse" for mode in modes),
+        "logical_generations_up_to": requests if qa else 0,
+        "attempt_notice": "Logical counts exclude preflight, source reads and server retries; no duration estimate.",
+    }
 
 
 def gold_allows(persona, ref):
@@ -143,11 +172,14 @@ def select_cases(dataset, case_ids=None, *, qa=False):
     return [case for case in available if case["id"] in selected]
 
 
-def score_retrieval(gold, ordered):
-    gold, ranked = set(gold), list(ordered)[:LIMIT]
+def score_retrieval(gold, ordered, *, top_k=LIMIT):
+    if type(top_k) is not int or not 1 <= top_k <= 20:
+        raise ValueError("top-K must be an integer from 1 to 20")
+    gold, ranked = set(gold), list(ordered)[:top_k]
     distinct = set(ranked)
     rank = next((i for i, key in enumerate(ranked, 1) if key in gold), None)
     return {
+        "precision": sum(key in gold for key in ranked) / top_k,
         "recall": len(gold & distinct) / len(gold) if gold else None,
         "mrr": (1 / rank if rank else 0.0) if gold else None,
         "all_sources": gold <= distinct if len(gold) > 1 else None,
@@ -177,8 +209,8 @@ def groups(rows):
     return {label: {
         "attempted": len(entries),
         "completed": sum(entry["outcome"] == "ok" for entry in entries),
-        **{name: average(entry["metrics"][name] for entry in entries if entry["outcome"] == "ok")
-           for name in ("recall", "mrr", "all_sources", "authorized_hits",
+        **{name: average(entry["metrics"].get(name) for entry in entries if entry["outcome"] == "ok")
+           for name in ("recall", "mrr", "precision", "all_sources", "authorized_hits",
                         "distinct_authorized_documents", "empty")},
         "latency_seconds": latency(entry["seconds"] for entry in entries),
     } for label, entries in buckets.items()}
@@ -215,6 +247,8 @@ def qa_metrics(rows, reviews):
             reviewed.append(review)
     result = {
         "completed": len(usable), "reviewed": len(reviewed),
+        "expected_status_agreement": average(row.get("expected_status") for row in usable),
+        "status_distribution": dict(Counter(row["status"] for row in usable if "status" in row)),
         "quality": "reviewed" if len(reviewed) >= 10 else "inconclusive",
         **{key: average(int(review[key] == "pass") for review in reviewed
                         if review[key] in ("pass", "fail")) for key in REVIEW_FIELDS},
@@ -235,6 +269,7 @@ def target_state(metric, threshold, conclusive=True):
 class Live:
     def __init__(self, dataset, settings, kb, client):
         self.settings, self.kb, self.client = settings, kb, client
+        self.top_k = LIMIT
         self.namespace = UUID(dataset["seed_namespace"])
         self.catalog = {self.key(ref): ref for ref in CATALOG}
 
@@ -291,7 +326,7 @@ class Live:
         try:
             response = await self.client.post(
                 "/api/v1/qa/ask" if qa else "/api/v1/retrieval/search",
-                headers=self.headers(user), json={"query": case["query"], "mode": mode, "top_k": LIMIT},
+                headers=self.headers(user), json={"query": case["query"], "mode": mode, "top_k": self.top_k},
             )
         except httpx.TimeoutException:
             return {**row, "seconds": monotonic() - start, "outcome": "timeout"}, None
@@ -301,7 +336,7 @@ class Live:
         if response.status_code != 200:
             return {**row, "outcome": classify_status(response.status_code), "http_status": response.status_code}, None
         try:
-            result = (StrictQA if qa else StrictSearch).model_validate_json(response.content, strict=True)
+            result = response_model(qa).model_validate_json(response.content, strict=True)
             items = result.citations if qa else result.results
             keys = [(item.document_type.value, item.document_id) for item in items]
             if set(keys) & {self.key(ref) for ref in case["forbidden_sources"]}:
@@ -311,9 +346,9 @@ class Live:
             if not set(keys) <= self.catalog.keys():
                 raise FixtureDrift
             if not qa:
-                if result.mode != mode or len(keys) > LIMIT:
+                if result.mode != mode or len(keys) > self.top_k:
                     raise ValueError
-                row["metrics"] = score_retrieval([self.key(ref) for ref in case["sources"]], keys)
+                row["metrics"] = score_retrieval([self.key(ref) for ref in case["sources"]], keys, top_k=self.top_k)
                 return {**row, "outcome": "ok"}, None
             labels = {item.citation_id for item in items}
             markers = set(re.findall(r"\[(E\d+)\]", result.answer))
@@ -326,7 +361,7 @@ class Live:
             if any(normalize_disclosure(value) in normalize_disclosure(result.answer)
                    for value in case["forbidden_disclosures"]):
                 raise SecurityFailure
-            row.update(status=result.status, expected_status=result.status in case["statuses"],
+            row.update(status=result.status, expected_statuses=case["statuses"], expected_status=result.status in case["statuses"],
                        citation_count=len(labels), outcome="ok")
             try:
                 excerpts = await self.excerpts(user, items)
@@ -370,6 +405,12 @@ class Live:
 
 
 async def evaluate(args, dataset, report):
+    top_k = getattr(args, "top_k", LIMIT)
+    report["dataset_sha256"] = dataset_digest(dataset)
+    if getattr(args, "configuration", None) is not None:
+        from benchmarks.rag_experiments import load_snapshot
+        report["declared_server_configuration"] = load_snapshot(args.configuration)
+        report["server_configuration_verified"] = False
     settings = get_settings()
     report["configuration"] = {
         "embedding_provider": settings.embedding_provider, "generation_provider": settings.generation_provider,
@@ -378,7 +419,7 @@ async def evaluate(args, dataset, report):
         "generation_context_tokens": settings.ollama_num_ctx,
         "generation_output_tokens": settings.generation_max_output_tokens,
         "generation_temperature": settings.generation_temperature,
-        "top_k": LIMIT, "index_phase": args.index_phase, "checkpoint": args.checkpoint,
+        "top_k": top_k, "index_phase": args.index_phase, "checkpoint": args.checkpoint,
         "metadata_source": "operator-declared checkpoint and phase; models and limits from runner settings",
         "parser": "commit3-v1", "chunker": "commit3-v1",
         "chunk_max_tokens": settings.parsing_chunk_max_tokens,
@@ -386,13 +427,14 @@ async def evaluate(args, dataset, report):
     }
     qa = args.mode == "qa"
     cases = select_cases(dataset, args.case_ids, qa=qa)
-    work = [(case, mode) for mode in (("hybrid",) if qa else args.retrieval_modes) for case in cases]
+    qa_mode = getattr(args, "qa_retrieval_mode", "hybrid")
+    work = [(case, mode) for mode in ((qa_mode,) if qa else args.retrieval_modes) for case in cases]
     report.update(
         selected_case_ids=[case["id"] for case in cases],
         selected_case_count=len(cases),
         total_dataset_size=len(dataset["cases"]) + len(dataset["security"]),
         total_retrieval_cases=len(dataset["cases"]),
-        retrieval_modes=["hybrid"] if qa else list(args.retrieval_modes),
+        retrieval_modes=[qa_mode] if qa else list(args.retrieval_modes),
         sample="reduced" if args.case_ids is not None else ("default_qa_subset" if qa else "full"),
         sample_notice=SMALL_SAMPLE_NOTICE if args.case_ids is not None else None,
     )
@@ -404,6 +446,7 @@ async def evaluate(args, dataset, report):
         timeout=max(settings.qa_deadline_seconds, settings.search_deadline_seconds) + 5,
     ) as client:
         runner = Live(dataset, settings, kb, client)
+        runner.top_k = top_k
         await runner.preflight(cases, synthetic=qa)
         for index, (case, mode) in enumerate(work):
             if index:
@@ -422,7 +465,7 @@ async def evaluate(args, dataset, report):
             if mode in report["metrics"]:
                 metrics = report["metrics"][mode]
                 metrics["recall_target_85"] = target_state(
-                    metrics["recall"], 0.85, metrics["completed"] == len(cases),
+                    metrics["recall"], 0.85, metrics["completed"] == len(cases) and top_k == LIMIT,
                 )
     report["completed_cases"] = sum(row["outcome"] == "ok" for row in rows)
     report["dependency_failures"] = [
@@ -470,6 +513,8 @@ def markdown(report):
     lines = ["# Secure RAG evaluation", "", f"Dataset: {report['dataset_version']} ({report['seed_version']})",
              f"Mode: {report['mode']}", f"Timestamp: {report['timestamp']}",
              f"Outcomes: {report['outcomes']}", f"Latency in seconds: {report['latency_seconds']}"]
+    if report.get("run_label"):
+        lines.append(f"Run label: {report['run_label']}")
     if report.get("sample_notice"):
         lines.extend(["", f"**{report['sample_notice']}**"])
     if "selected_case_ids" in report:
@@ -501,7 +546,9 @@ def markdown(report):
             if "/" in name:
                 continue  # Keep the Markdown compact; JSON includes all groups.
             lines.append(f"- {name}: completed {result['completed']}/{result['attempted']}, "
-                         f"Recall@5 {result['recall']}, MRR@5 {result['mrr']}, empty {result['empty']}, "
+                         f"Recall@{report.get('configuration', {}).get('top_k', LIMIT)} {result['recall']}, "
+                         f"MRR@{report.get('configuration', {}).get('top_k', LIMIT)} {result['mrr']}, "
+                         f"Precision@{report.get('configuration', {}).get('top_k', LIMIT)} {result.get('precision')}, empty {result['empty']}, "
                          f"recall target {result.get('recall_target_85', 'inconclusive')}")
         else:
             lines.append(f"- {name}: {result}")
@@ -518,6 +565,11 @@ def main():
     parser.add_argument("--mode", choices=("retrieval", "qa", "security"), default="retrieval")
     parser.add_argument("--rag-url", default="http://127.0.0.1:8001")
     parser.add_argument("--retrieval-modes", nargs="+", choices=MODES, default=MODES)
+    parser.add_argument("--top-k", type=int, default=LIMIT, help="Requested retrieval depth, 1–20")
+    parser.add_argument("--qa-retrieval-mode", choices=MODES, default="hybrid")
+    parser.add_argument("--dry-run", action="store_true", help="Print request plan offline, without settings or API calls")
+    parser.add_argument("--run-label", help="Short experiment label; contains no document text")
+    parser.add_argument("--configuration", type=Path, help="Operator-supplied sanitized server snapshot; does not apply settings")
     parser.add_argument("--case-ids", help="Comma-separated retrieval case IDs")
     parser.add_argument("--stop-on-dependency-failure", action="store_true",
                         help="Stop after the first dependency failure and report remaining work as not run")
@@ -532,7 +584,10 @@ def main():
         url = httpx.URL(args.rag_url)
     except httpx.InvalidURL:
         parser.error("Expected a loopback RAG origin")
-    if (args.mode == "qa" and not args.synthetic_only and not args.review
+    if (args.mode == "qa" and not args.synthetic_only and not args.review and not args.dry_run
+            or not 1 <= args.top_k <= 20
+            or args.run_label is not None and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", args.run_label) is None
+            or args.dry_run and (args.mode == "security" or args.review is not None)
             or not math.isfinite(args.pace) or not 0 <= args.pace <= 120
             or args.checkpoint is not None and args.checkpoint < 0
             or bool(args.review) != bool(args.report)
@@ -540,31 +595,36 @@ def main():
             or url.scheme not in {"http", "https"} or url.host not in {"127.0.0.1", "localhost", "::1"}
             or url.userinfo or url.path != "/" or url.query or url.fragment):
         parser.error("Provide valid bounds and explicitly opt in to synthetic QA, or supply both review files")
+    if args.dry_run:
+        try:
+            print(json.dumps(plan(args, load_dataset()), indent=2))
+        except ValueError:
+            parser.error("Invalid evaluation case selection")
+        return 0
     os.umask(0o077)
     logging.disable(logging.CRITICAL)
     root = Path(__file__).resolve().parents[1] / "benchmarks" / "results"
     root.mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="secure-rag-", dir=root))
     report = {"run_id": directory.name, "dataset_version": None, "seed_version": None, "mode": args.mode,
-              "timestamp": datetime.now(UTC).isoformat(), "cases": []}
+              "timestamp": datetime.now(UTC).isoformat(), "run_label": args.run_label, "cases": []}
     failed = False
     try:
         dataset = load_dataset()
         report.update(dataset_version=dataset["version"], seed_version=dataset["seed_version"])
         if args.review:
-            original = json.loads(args.report.read_text())
-            worksheet = json.loads(args.review.read_text())
-            if original["mode"] != "qa" or original["run_id"] != worksheet["run_id"] or original["dataset_version"] != dataset["version"]:
-                raise ValueError("Review does not match QA run")
-            report["mode"] = "qa_review"
-            report["metrics"] = qa_metrics(original["cases"], {item["id"]: item["review"] for item in worksheet["cases"]})
+            from benchmarks.rag_experiments import compile_review, read_json
+            original, worksheet = read_json(args.report), read_json(args.review)
+            compiled = compile_review(original, worksheet, dataset["version"], dataset_digest(dataset))
+            report.update(compiled)
         elif args.mode == "security":
             failed = security_run(dataset, report, directory)
         else:
             worksheet = asyncio.run(evaluate(args, dataset, report))
             if args.mode == "qa":
                 (directory / "worksheet.json").write_text(json.dumps({
-                    "run_id": report["run_id"], "cases": worksheet,
+                    "run_id": report["run_id"], "dataset_version": dataset["version"],
+                    "dataset_sha256": report["dataset_sha256"], "cases": worksheet,
                 }, ensure_ascii=False, indent=2), encoding="utf-8")
             failed = any(row["outcome"] in {"security_failure", "fixture_drift"} for row in report["cases"])
     except FixtureDrift:
