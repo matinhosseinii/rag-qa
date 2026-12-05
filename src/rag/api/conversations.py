@@ -16,6 +16,10 @@ from rag.config import Settings, get_settings
 from rag.generation import InvalidModelOutput
 from rag.retrieval import SearchUserDenied
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 class SafeConversationRoute(APIRoute):
     def get_route_handler(self):
         handler = super().get_route_handler()
@@ -57,7 +61,20 @@ async def authorized(request, response, credentials, settings, *, admin=False):
         raise _error(409, "Conversation request conflict") from None
     except InvalidModelOutput:
         raise _error(502, "Invalid generation response") from None
-    except Exception:
+    except Exception as exc:
+        from rag.generation import GenerationUnavailable
+
+        if isinstance(exc, GenerationUnavailable):
+            logger.warning(
+                "conversation_failed category=GenerationUnavailable reason=%s",
+                str(exc),
+            )
+        else:
+            logger.warning(
+                "conversation_failed category=%s",
+                type(exc).__name__,
+            )
+
         raise _error(503, "Conversation service unavailable") from None
     response.headers["Cache-Control"] = "no-store"
 
