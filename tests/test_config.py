@@ -102,6 +102,7 @@ def test_openrouter_requires_https() -> None:
     with pytest.raises(ValidationError):
         Settings(
             _env_file=None,
+            embedding_provider="openrouter",
             openrouter_base_url="http://openrouter.test/api/v1/",
             **REQUIRED_DATABASE_SETTINGS,
         )
@@ -111,7 +112,7 @@ def test_ingestion_reliability_defaults_are_bounded() -> None:
     settings = Settings(_env_file=None, **REQUIRED_DATABASE_SETTINGS)
 
     assert settings.parsing_pdf_memory_limit_bytes == 1024 * 1024 * 1024
-    assert settings.embedding_rate_limit_max_retries == 4
+    assert settings.embedding_rate_limit_max_retries == 0
     assert settings.embedding_rate_limit_max_cumulative_wait_seconds == 120
     assert settings.embedding_min_request_interval_seconds == 0
     assert settings.ingestion_wakeup_poll_seconds <= settings.ingestion_poll_seconds
@@ -140,3 +141,32 @@ def test_rate_limit_backoff_configuration_is_validated() -> None:
             **REQUIRED_DATABASE_SETTINGS,
         )
 
+
+
+def test_local_defaults_need_no_external_credentials(monkeypatch):
+    monkeypatch.delenv("RAG_OPENROUTER_API_KEY", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.openrouter_api_key is None
+    assert settings.embedding_provider == settings.generation_provider == "ollama"
+    assert settings.embedding_model == "qwen3-embedding:0.6b"
+    assert settings.embedding_dimensions == 1024 and settings.embedding_batch_size == 2
+    assert settings.generation_model == "qwen3:4b-instruct-2507-q4_K_M"
+    assert settings.generation_max_output_tokens == 512
+
+
+@pytest.mark.parametrize("values", [
+    {"ollama_base_url": "http://user:secret@ollama:11434"},
+    {"ollama_base_url": "http://ollama:11434/api"},
+    {"embedding_dimensions": 2048},
+    {"ollama_num_ctx": 1024, "generation_max_output_tokens": 1000},
+    {"generation_require_zdr": True},
+])
+def test_incompatible_local_configuration_is_rejected(values):
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, **values)
+
+
+def test_external_provider_requires_explicit_credentials(monkeypatch):
+    monkeypatch.delenv("RAG_OPENROUTER_API_KEY", raising=False)
+    with pytest.raises(ValidationError, match="API key"):
+        Settings(_env_file=None, generation_provider="openrouter")

@@ -71,29 +71,27 @@ class Settings(BaseSettings):
     qdrant_timeout_seconds: float = Field(default=5.0, gt=0)
     qdrant_collection: str = Field(default="rag_chunks", pattern=r"^[A-Za-z0-9_-]+$")
     qdrant_upsert_batch_size: int = Field(default=64, ge=1, le=1000)
-    embedding_provider: Literal["openrouter"] = "openrouter"
+    embedding_provider: Literal["ollama", "openrouter"] = "ollama"
     embedding_model: str = Field(
-        default="nvidia/nemotron-3.5-embed-1b:free", min_length=1
+        default="qwen3-embedding:0.6b", min_length=1
     )
-    embedding_response_model: str = Field(
-        default="nvidia/nemotron-3.5-embed-1b", min_length=1
-    )
-    embedding_dimensions: int = Field(default=2048, ge=1)
+    embedding_response_model: str | None = None
+    embedding_dimensions: int = Field(default=1024, ge=1)
     embedding_distance: Literal["cosine"] = "cosine"
     embedding_model_max_input_tokens: int = Field(default=32_768, ge=1)
     embedding_max_input_characters: int = Field(default=16_000, ge=1)
     embedding_max_batch_characters: int = Field(default=64_000, ge=1)
     embedding_max_request_bytes: int = Field(default=262_144, ge=1)
     embedding_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1)
-    embedding_batch_size: int = Field(default=32, ge=1, le=256)
+    embedding_batch_size: int = Field(default=2, ge=1, le=256)
     embedding_document_prefix: str = ""
     embedding_query_prefix: str = ""
     embedding_connect_timeout_seconds: float = Field(default=5.0, gt=0)
-    embedding_read_timeout_seconds: float = Field(default=30.0, gt=0)
+    embedding_read_timeout_seconds: float = Field(default=90.0, gt=0)
     embedding_write_timeout_seconds: float = Field(default=10.0, gt=0)
     embedding_pool_timeout_seconds: float = Field(default=5.0, gt=0)
-    embedding_request_deadline_seconds: float = Field(default=45.0, gt=0)
-    embedding_rate_limit_max_retries: int = Field(default=4, ge=0, le=20)
+    embedding_request_deadline_seconds: float = Field(default=120.0, gt=0)
+    embedding_rate_limit_max_retries: int = Field(default=0, ge=0, le=20)
     embedding_rate_limit_base_delay_seconds: float = Field(default=1.0, gt=0)
     embedding_rate_limit_max_delay_seconds: float = Field(default=30.0, gt=0)
     embedding_rate_limit_max_cumulative_wait_seconds: float = Field(
@@ -102,7 +100,14 @@ class Settings(BaseSettings):
     embedding_rate_limit_jitter_ratio: float = Field(default=0.25, ge=0, le=1)
     embedding_min_request_interval_seconds: float = Field(default=0.0, ge=0)
     openrouter_base_url: AnyHttpUrl = "https://openrouter.ai/api/v1/"
-    openrouter_api_key: SecretStr = Field(min_length=20)
+    openrouter_api_key: SecretStr | None = Field(default=None, min_length=20)
+    ollama_base_url: AnyHttpUrl = "http://ollama:11434"
+    ollama_num_ctx: int = Field(default=4096, ge=1024, le=32768)
+    ollama_num_thread: int = Field(default=4, ge=1, le=64)
+    ollama_keep_alive_seconds: int = Field(default=0, ge=0, le=300)
+    generation_temperature: float = Field(default=0.1, ge=0, le=2)
+    generation_context_reserve_tokens: int = Field(default=256, ge=128)
+
     ingestion_document_page_size: int = Field(default=100, ge=1, le=100)
     ingestion_change_page_size: int = Field(default=500, ge=1, le=500)
     ingestion_poll_seconds: float = Field(default=30.0, gt=0)
@@ -118,24 +123,24 @@ class Settings(BaseSettings):
     search_dense_candidates: int = Field(default=50, ge=1, le=200)
     search_sparse_candidates: int = Field(default=50, ge=1, le=200)
     search_rrf_constant: int = Field(default=60, ge=1, le=1000)
-    search_deadline_seconds: float = Field(default=20, gt=0, le=120)
+    search_deadline_seconds: float = Field(default=150, gt=0, le=600)
     search_permission_batch_size: int = Field(default=100, ge=1, le=100)
-    generation_provider: Literal["openrouter"] = "openrouter"
-    generation_model: str = Field(default="baidu/ernie-5.5-flash-preview:free", pattern=r"^[a-zA-Z0-9._-]+/[a-zA-Z0-9._-]+:free$")
+    generation_provider: Literal["ollama", "openrouter"] = "ollama"
+    generation_model: str = Field(default="qwen3:4b-instruct-2507-q4_K_M", min_length=1)
     generation_response_model: str | None = None
     generation_connect_timeout_seconds: float = Field(default=15, ge=15, le=120)
-    generation_read_timeout_seconds: float = Field(default=75, gt=0, le=120)
+    generation_read_timeout_seconds: float = Field(default=240, gt=0, le=600)
     generation_write_timeout_seconds: float = Field(default=15, gt=0, le=120)
     generation_pool_timeout_seconds: float = Field(default=5, gt=0, le=120)
-    generation_request_deadline_seconds: float = Field(default=90, gt=0, le=120)
-    qa_deadline_seconds: float = Field(default=120, gt=0, le=120)
+    generation_request_deadline_seconds: float = Field(default=270, gt=0, le=600)
+    qa_deadline_seconds: float = Field(default=420, gt=0, le=1200)
     qa_final_check_reserve_seconds: float = Field(default=15, gt=0, le=60)
     generation_max_context_chunks: int = Field(default=5, ge=1, le=5)
     generation_max_context_characters: int = Field(default=12000, ge=1, le=12000)
-    generation_max_output_tokens: int = Field(default=2000, ge=1, le=2000)
+    generation_max_output_tokens: int = Field(default=512, ge=1, le=2000)
     generation_max_response_bytes: int = Field(default=65536, ge=1024, le=262144)
     generation_malformed_max_retries: int = Field(default=1, ge=0, le=1)
-    generation_rate_limit_max_retries: int = Field(default=1, ge=0, le=3)
+    generation_rate_limit_max_retries: int = Field(default=0, ge=0, le=3)
     generation_rate_limit_max_wait_seconds: float = Field(default=5, ge=0, le=30)
     generation_require_zdr: bool = False
     conversation_retention_days: int = Field(default=30, ge=1, le=365)
@@ -198,8 +203,21 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Mock KB HTTP requires development environment and explicit opt-in"
             )
-        if self.openrouter_base_url.scheme != "https":
-            raise ValueError("OpenRouter requires HTTPS")
+        if "openrouter" in (self.embedding_provider, self.generation_provider):
+            if self.openrouter_base_url.scheme != "https":
+                raise ValueError("OpenRouter requires HTTPS")
+            if self.openrouter_api_key is None:
+                raise ValueError("Explicit OpenRouter selection requires an API key")
+        url = self.ollama_base_url
+        if url.username or url.password or url.query or url.fragment or url.path not in (None, "/"):
+            raise ValueError("Ollama URL must be an origin without credentials")
+        if self.embedding_provider == "ollama" and self.embedding_model == "qwen3-embedding:0.6b" and self.embedding_dimensions != 1024:
+            raise ValueError("qwen3-embedding:0.6b requires 1024 dimensions")
+        if self.generation_provider == "ollama":
+            if self.generation_max_output_tokens + self.generation_context_reserve_tokens >= self.ollama_num_ctx:
+                raise ValueError("Generation output and reserve must fit the context window")
+            if self.generation_require_zdr:
+                raise ValueError("ZDR routing is an OpenRouter-only setting")
         if self.embedding_max_batch_characters < self.embedding_max_input_characters:
             raise ValueError(
                 "embedding batch character limit cannot be smaller than input limit"

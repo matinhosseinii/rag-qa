@@ -10,6 +10,8 @@ services:
         condition: service_completed_successfully
       qdrant:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     networks:
       - rag-internal
       - integration
@@ -29,12 +31,14 @@ services:
         condition: service_completed_successfully
       qdrant:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     networks:
       - rag-internal
       - integration
     restart: unless-stopped
     # Allows an in-flight event to reach its PostgreSQL checkpoint boundary.
-    stop_grace_period: 30s
+    stop_grace_period: 150s
 
   migrate:
     build: .
@@ -46,6 +50,31 @@ services:
     networks:
       - rag-internal
     restart: "no"
+
+  ollama:
+    image: ollama/ollama:0.13.5
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "2"
+      OLLAMA_KEEP_ALIVE: "0"
+      OLLAMA_CONTEXT_LENGTH: ${RAG_OLLAMA_NUM_CTX:-4096}
+      CUDA_VISIBLE_DEVICES: "-1"
+      ROCR_VISIBLE_DEVICES: "-1"
+    volumes:
+      - ollama-models:/root/.ollama
+    networks:
+      - rag-internal
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 
   postgres:
     image: postgres:17-alpine
@@ -89,3 +118,6 @@ volumes:
   postgres-data:
   qdrant-data:
 
+  ollama-models:
+    external: true
+    name: ${RAG_OLLAMA_MODEL_VOLUME:-ollama_models}
