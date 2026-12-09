@@ -9,6 +9,7 @@ from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
+    parsing_quality_min_alnum: int = Field(default=16, ge=1)
     parsing_pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
     parsing_pdf_max_pages: int = Field(default=500, ge=1)
     parsing_pdf_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
@@ -32,6 +33,7 @@ class Settings(BaseSettings):
         from rag.parsing.config import ParsingSettings
 
         return ParsingSettings(
+            quality_min_alnum=self.parsing_quality_min_alnum,
             pdf_max_bytes=self.parsing_pdf_max_bytes,
             pdf_max_pages=self.parsing_pdf_max_pages,
             pdf_timeout_seconds=self.parsing_pdf_timeout_seconds,

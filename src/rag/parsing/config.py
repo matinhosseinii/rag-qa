@@ -10,6 +10,7 @@ class ParsingSettings(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    quality_min_alnum: int = Field(default=16, ge=1)
     pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
     pdf_max_pages: int = Field(default=500, ge=1)
     pdf_timeout_seconds: float = Field(default=30.0, gt=0, le=300)

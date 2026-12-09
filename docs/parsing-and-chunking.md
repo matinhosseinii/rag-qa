@@ -109,3 +109,26 @@ python -m pytest -vv
 The benchmark remains separately installable as documented under
 `benchmarks/pdf_parsers/README.md`; its Docling/PyTorch dependencies are not
 installed by the normal command above.
+
+## Native PDF quality diagnostics
+
+Each parsed PDF retains page-level native extraction and structured issues
+(`code`, `severity`). Diagnostic metadata exposes page numbers, source labels and
+issues without bodies. Raw blocks and spans retain their original provenance.
+Private-use mappings, short pages, combining marks, presentation forms and
+mixed-direction text are review signals, not proof of corruption. Empty pages
+and invalid/replacement characters are stronger signals. An entirely empty
+PDF still raises the existing typed empty-document error.
+
+Diagnostics do not repair, reorder or replace text. Existing NFKC normalization,
+chunk boundaries and chunk IDs remain unchanged. New Qdrant writes include
+extraction-source labels and warning codes; existing payloads remain readable.
+Already-current documents are not automatically reprocessed. No migration or
+reindex is required to deploy diagnostics.
+
+`RAG_PARSING_QUALITY_MIN_ALNUM` defaults to 16. OCR is not part of this native
+implementation. The preserved, unfinished OCR follow-up is described in
+`../development/ocr-followup.md`; no OCR engine or model is installed or enabled.
+
+Native diagnostics add a page-level scan and retain an additional text copy.
+The existing PDF subprocess memory, deadline and response-size limits remain.

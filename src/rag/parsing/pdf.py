@@ -23,7 +23,8 @@ from rag.parsing.exceptions import (
     ParsingError,
     ParsingTimeoutError,
 )
-from rag.parsing.models import ParsedBlock, ParsedDocument, RawPdfSpan
+from rag.parsing.models import ParsedBlock, ParsedDocument, RawPdfSpan, PageExtraction
+from rag.parsing.quality import assess, QualityIssue
 from rag.parsing.unicode import normalize_extracted_text
 
 _SUCCESS_RESPONSE = b"S"
@@ -86,6 +87,7 @@ def _parse_pdf_in_worker(
     raw_spans: list[RawPdfSpan] = []
     document_warnings: list[str] = []
     extracted_chars = 0
+    page_records = []
     try:
         if document.needs_pass:
             raise EncryptedDocumentError()
@@ -102,6 +104,17 @@ def _parse_pdf_in_worker(
                 raise MalformedDocumentError(
                     f"PDF text extraction failed on page {page_number}"
                 ) from exc
+
+            native = "\n\n".join(
+                "\n".join("".join(str(sp.get("text", "")) for sp in line.get("spans", []))
+                          for line in block.get("lines", []))
+                for block in structured.get("blocks", []) if block.get("type") == 0)
+            issues = list(assess(native, settings.quality_min_alnum))
+            issues.extend(QualityIssue(code=code)
+                          for code in normalize_extracted_text(native).warnings)
+            page_records.append(PageExtraction(page_number=page_number,
+                native_text=native, issues=tuple(issues)))
+            document_warnings.extend(i.code for i in issues)
 
             for raw_block in structured.get("blocks", []):
                 if raw_block.get("type") != 0:
@@ -137,7 +150,7 @@ def _parse_pdf_in_worker(
                         raw_text=raw_text,
                         page_number=page_number,
                         bbox=_bbox(raw_block.get("bbox")),
-                        warnings=normalized.warnings,
+                        warnings=tuple(dict.fromkeys((*normalized.warnings, *(i.code for i in issues)))),
                     )
                 )
                 raw_spans.extend(
@@ -168,6 +181,7 @@ def _parse_pdf_in_worker(
         content_sha256=hashlib.sha256(content).hexdigest(),
         blocks=tuple(blocks),
         raw_pdf_spans=tuple(raw_spans),
+        pages=tuple(page_records),
         warnings=tuple(dict.fromkeys(document_warnings)),
         source_version=source_version,
     )
