@@ -8,7 +8,7 @@ from threading import Event
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import select, tuple_
 
 from rag.collection_routing import HYBRID, load_route
@@ -26,22 +26,7 @@ from rag.mock_kb.models import DocumentKey, DocumentType
 from rag.qdrant import create_qdrant_client, deterministic_point_id, valid_dense, validate_schema
 
 Mode = Literal["dense", "sparse", "hybrid"]
-ChunkId = Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")]
-
-
-def _extraction_sources(value: object) -> list[str] | None:
-    # Missing, empty, or malformed metadata is unknown, never implicitly native.
-    # Reject the entire malformed field rather than exposing partial raw values.
-    if not isinstance(value, (list, tuple)) or not value or not all(
-        isinstance(item, str) and item in ("native", "ocr") for item in value
-    ):
-        return None
-    return list(dict.fromkeys(value))
-
-
-ExtractionSources = Annotated[
-    list[Literal["native", "ocr"]] | None, BeforeValidator(_extraction_sources),
-]
+from rag.evidence_types import ChunkId, ExtractionSources, _extraction_sources
 
 
 class SearchRequest(BaseModel):
