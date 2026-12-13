@@ -23,9 +23,25 @@ services:
       retries: 5
 
   worker:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_OCR: "${RAG_PARSING_OCR_ENABLED:-false}"
     command: rag-worker
     env_file: .env
+    environment:
+      RAG_PARSING_OCR_ENABLED: "${RAG_PARSING_OCR_ENABLED:-false}"
+      RAG_PARSING_OCR_PROVIDER: "${RAG_PARSING_OCR_PROVIDER:-bina}"
+      RAG_PARSING_OCR_BINA_MODEL_DIR: /opt/models/bina
+    volumes:
+      # Default to the repository's empty directory; real assets are operator-
+      # provisioned outside the repository. Never create missing host paths.
+      - type: bind
+        source: ${RAG_BINA_MODEL_HOST_DIR:-./docker/empty-bina-model}
+        target: /opt/models/bina
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       migrate:
         condition: service_completed_successfully

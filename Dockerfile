@@ -7,11 +7,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 FROM base AS dependencies
+ARG INSTALL_OCR=false
 RUN python -m venv /opt/venv
 COPY pyproject.toml ./
 # Read the runtime dependency constraints directly from the project metadata.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"], sep="\n")' > /tmp/requirements.txt \
+    python -c 'import os, tomllib; p=tomllib.load(open("pyproject.toml", "rb"))["project"]; print(*(p["dependencies"] + (p["optional-dependencies"]["ocr"] if os.environ["INSTALL_OCR"] == "true" else [])), sep="\n")' > /tmp/requirements.txt \
     && python -m pip install -r /tmp/requirements.txt \
     && rm /tmp/requirements.txt
 

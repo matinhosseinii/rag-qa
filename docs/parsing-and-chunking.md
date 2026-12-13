@@ -133,11 +133,12 @@ Optional settings (prefix `RAG_PARSING_`): `OCR_ENABLED` (false), `OCR_PROVIDER`
 response, character and block limits also apply. Only empty or invalid-mapping
 pages are OCR candidates. Short/mixed-direction warnings alone never trigger OCR.
 
-This release supplies an OCR protocol and deterministic fake-provider tests,
-**not a provisioned engine**. Enabling OCR on a candidate page fails closed with
-`ocr_not_provisioned`. The parser enforces the render-pixel limit and per-page deadline, including
-process startup, rendering, provider creation and inference. A future adapter
-must use preinstalled Persian/English assets without downloads. It receives an
+This release supplies an optional Bina CPU ONNX adapter and fake-provider tests,
+but **does not provision model weights or enable OCR**. An unavailable provider
+or incomplete local assets fail closed with `ocr_not_provisioned`. The parser
+enforces the render-pixel limit and per-page deadline, including
+process startup, rendering, provider creation and inference. The adapter
+uses preinstalled assets without downloads. It receives an
 immutable RGB raster (`OCRImage`: width, height, samples), never a PDF page or
 render callback. The adapter must not detach children or change process groups.
 The enclosing parser process retains its hard document deadline and memory limit. Empty native pages can select OCR; nonempty native
@@ -151,13 +152,13 @@ or OCR adapter. Do not enable OCR or reindex production as part of verification.
 
 ### OCR resource and failure policy
 
-OCR is disabled by default and initializes no provider in that mode. No real
-engine (including Bina) is provisioned. Unknown provider names fail with
+OCR is disabled by default and initializes no provider in that mode. Bina model
+weights are not provisioned automatically. Unknown provider names fail with
 `ocr_not_provisioned`; provider exception bodies are never forwarded.
 `PyMuPDFParser(..., ocr_provider=...)` is an optional injection seam for
-spawn-picklable fake providers and the future adapter; the application does not
-supply one today. Instances must be spawn safe and must not initialize models in
-the caller. Providers are constructed inside the OCR child when not injected.
+spawn-picklable fake providers; the application constructs the configured
+provider inside the OCR child. Injected instances must be spawn safe and must
+not initialize models in the caller.
 
 Each eligible page runs in a fresh spawned process with its own OCR address-space
 budget. The supervisor uses a bounded response pipe and a real wall-clock deadline,
@@ -282,5 +283,173 @@ python -m pytest tests/test_pdf_quality.py tests/test_parsing.py -vv
 python -m pytest -vv
 ```
 
-Bina integration, real Persian recognition quality, model lifecycle and throughput
-remain deferred. Do not enable production OCR or reindex as part of these checks.
+Real Persian recognition quality, CPU sizing, model-loading overhead and
+throughput still require manual evaluation. Do not enable production OCR or
+reindex as part of these checks.
+
+## Optional Bina 0.4 Microscopy on CPU
+
+The adapter targets the locally inspected upstream source revision
+`78886cef0ba985b47f9807a0a059f60be94087bc`. Provision that trusted source and
+matching real ONNX weights together in an operator-managed directory outside
+this repository. The directory must contain:
+
+```text
+microscopy.py
+bina_rtl.py
+vocab.json
+reader.onnx
+det_main.onnx
+det_print.onnx
+```
+
+The inspected local clone's `reader.onnx` is a Git LFS pointer. Cloning source
+alone does not provision usable weights. Operators must supply actual files
+through their approved manual asset workflow. The adapter checks all required
+files for missing/empty content and LFS pointer text, validates vocabulary JSON,
+and leaves ONNX graph validation to session initialization. Missing dependencies,
+unreadable assets, corrupt graphs or initialization failures raise
+`OCRUnavailable` (`ocr_not_provisioned`); inference failures and malformed result
+objects raise `OCRFailedError` (`ocr_failed`). Python memory failures preserve
+`ParserMemoryLimitError`. Error messages do not include model paths or image text.
+No runtime, image-build or startup step downloads model files.
+
+The model directory contains **executable Python**, not just weights. Use only
+reviewed source, readable by the Worker UID 10001, and mount it read-only. No
+source or weights are copied into the application image. The upstream module
+uses `ROOT` and inserts it into `sys.path`. The adapter loads the two source files
+by absolute filename with a module-local import scope: `sys.path` is a private
+copy, `bina_rtl` resolves to the configured sibling, and optional Torch imports
+are disabled for this CPU-only adapter. Global `sys.path` and `sys.modules`
+registrations are not changed. This is compatibility glue for the inspected
+source, not a security sandbox or a loader for arbitrary Bina versions.
+
+`OCRImage` RGB bytes become a PIL RGB image without extra preprocessing. The
+official `Microscopy` API is initialized with `device="cpu"`, `backend="onnx"`,
+`reader="reader.onnx"`, `single=False`, `parallel=False`, and the configured thread
+count. Both detector branches run sequentially; upstream uses
+`CPUExecutionProvider` for every ONNX session. No INT8 reader, Torch, Safetensors,
+CUDA, CLI invocation or persistent model process is used. The adapter returns
+`result["text"]` unchanged. Upstream's own detection, crop handling, RTL decoding
+and noise cleanup remain part of the baseline; the application adds no speculative
+repair. Existing parser normalization and conservative native/OCR selection
+still apply. `OCR_LANGUAGES` does not change Bina's fixed Persian-first vocabulary
+or install language packs. English, digits and punctuation are not repaired if
+the model misses them.
+
+Configuration (prefix `RAG_PARSING_`):
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `OCR_ENABLED` | `false` | Explicit opt-in to eligible-page OCR |
+| `OCR_PROVIDER` | `none` | Set `bina` to select the optional adapter |
+| `OCR_BINA_MODEL_DIR` | unset | Absolute directory containing trusted source and real assets |
+| `OCR_CPU_THREADS` | `1` | 1–8 threads per native pool; both detector branches remain sequential |
+
+Before importing model dependencies in the OCR child, the adapter sets OpenMP,
+OpenBLAS, MKL and NumExpr thread counts and OpenCV's thread budget. ONNX sessions
+receive the same intra-op thread count. There are multiple sessions/pools, so
+this is not an aggregate process thread quota; concurrent Worker jobs multiply
+CPU demand. The default of one avoids requesting multi-threaded native pools.
+Source imports, dependency imports, session construction and inference are all
+inside the existing OCR process boundary and applicable deadline. Models reload
+on each eligible page; this cost is intentional for this milestone.
+
+The existing 10-second OCR deadline, 1 GiB OCR virtual address-space limit,
+4-million-pixel budget and 30-second PDF deadline are unchanged and **unmeasured
+for Bina**. Native libraries and ONNX virtual mappings may exceed the address-space
+budget even when resident RAM is lower. Measure CPU initialization, inference,
+memory and whole-document latency before explicitly adjusting
+`OCR_TIMEOUT_SECONDS`, `OCR_MEMORY_LIMIT_BYTES`, `OCR_MAX_PIXELS`, or
+`PDF_TIMEOUT_SECONDS`. Do not assume these defaults are production-ready. Existing
+process ownership, bounded cleanup and descendant limitations continue to apply.
+
+### Manual setup and verification (not executed)
+
+For a prepared local environment, the optional dependency extra is `.[ocr]`
+(`.[dev,ocr]` with tests). It declares CPU `onnxruntime`, `numpy`,
+`opencv-python-headless`, `pillow`, `pypdfium2` and `rapidfuzz`. PDF rasterization
+continues to use PyMuPDF; pypdfium2 is included for upstream compatibility.
+Torch and Safetensors are not dependencies of this extra.
+
+The existing Worker is configured directly in the single `compose.yaml`; no
+override file is needed. Its `INSTALL_OCR` build argument follows
+`RAG_PARSING_OCR_ENABLED` (default `false`). Only the Worker opts into the OCR
+extra when enabled. API and migration builds use the shared Dockerfile's default
+`INSTALL_OCR=false`, so their images do not acquire OCR-only dependencies.
+The Dockerfile never copies model source or weights into an image.
+
+For the default deployment, leave `RAG_PARSING_OCR_ENABLED=false` and
+`RAG_BINA_MODEL_HOST_DIR` unset or empty. Compose then mounts the repository's
+`docker/empty-bina-model/` directory read-only at `/opt/models/bina`. Its `.gitkeep`
+preserves the directory in Git; it contains no model assets. Start or rebuild the
+stack using:
+
+```bash
+docker compose up -d --build
+```
+
+After manual asset provisioning and CPU sizing, enable Bina through `.env`:
+
+```dotenv
+RAG_PARSING_OCR_ENABLED=true
+RAG_PARSING_OCR_PROVIDER=bina
+RAG_BINA_MODEL_HOST_DIR=/absolute/path/to/provisioned/bina
+RAG_PARSING_OCR_CPU_THREADS=1
+```
+
+Use lowercase `true`/`false` for the enabled flag; it controls both the Worker
+build and runtime setting. Run the same `docker compose up -d --build` command
+after changing it, including when disabling OCR to rebuild without the extra.
+The model directory must already exist on the Docker daemon host, contain the
+trusted Bina source/vocabulary/real ONNX files listed above, and be readable by
+UID 10001. Compose mounts it at `/opt/models/bina` read-only and sets the Worker's
+`RAG_PARSING_OCR_BINA_MODEL_DIR` to that container path. The bind uses
+`create_host_path: false`, so a misspelled path fails instead of creating an
+empty directory. Unset the host path when disabling OCR if you want to stop
+mounting the model assets; a supplied path is mounted even when OCR is disabled.
+
+The fallback is an ordinary directory bind, with no device-file dependency.
+Its relative source resolves against the Compose project directory. Keep this
+directory empty apart from its Git marker/ignore files; provide real assets in
+an operator-managed directory outside the repository instead. The fallback's
+`.gitignore` excludes accidentally placed assets from normal Git additions, and
+`.dockerignore` excludes the entire fallback from the image build context. The
+Dockerfile's explicit COPY steps do not copy models. The disabled Worker never
+initializes a provider. Enabling OCR without supplying real assets fails closed
+with typed `OCRUnavailable` (`ocr_not_provisioned`) when an eligible page reaches
+the provider; it does not silently skip OCR. This is a page-processing failure,
+not startup validation. A rebuild neither fetches weights nor proves the model
+directory is valid. A remote Docker daemon must also have the selected bind
+source available. Linux remains required for OCR process isolation, independently
+of this portable directory-based mount.
+
+For a prepared local test environment, the developer can run:
+
+```bash
+python -m pip install -e '.[dev,ocr]'
+python -m pytest tests/test_bina_ocr.py tests/test_pdf_quality.py tests/test_parsing.py -vv
+python -m pytest -vv
+```
+
+For local (non-Docker) use, set `RAG_PARSING_OCR_PROVIDER=bina` and
+`RAG_PARSING_OCR_BINA_MODEL_DIR=/absolute/path/to/provisioned/bina` as well as the
+explicit enabled flag. Neither `/tmp/bina-0.4-microscopy` nor any weights are
+assumed to exist in the image. No real-model inference or Docker Worker run was
+performed during implementation; the tests use synthetic assets and mocked
+native runtimes. Recognition accuracy, financial symbols, mixed identifiers,
+tables and busy forms need human comparison against page images before relying
+on OCR output.
+
+An optional real-model smoke test uses a developer-supplied image-only PDF and
+the same resource defaults. It skips unless both opt-in paths are supplied:
+
+```bash
+RAG_TEST_BINA_MODEL_DIR=/absolute/path/to/provisioned/bina \
+RAG_TEST_BINA_SCAN_PDF=/absolute/path/to/small-scanned.pdf \
+python -m pytest tests/test_bina_live.py -m bina -vv
+```
+
+Explicit `RAG_PARSING_` overrides for the documented OCR and PDF budgets also
+apply to this smoke test. It checks successful OCR selection, not recognition
+accuracy. It does not provision dependencies, assets or sample documents.

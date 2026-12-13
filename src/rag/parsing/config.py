@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator ,model_validator
 
 
 class ParsingSettings(BaseModel):
@@ -12,6 +14,8 @@ class ParsingSettings(BaseModel):
 
     ocr_enabled: bool = False
     ocr_provider: str = "none"
+    ocr_bina_model_dir: Path | None = Field(default=None, repr=False)
+    ocr_cpu_threads: int = Field(default=1, ge=1, le=8)
     ocr_languages: tuple[str, ...] = ("fas", "eng")
     ocr_timeout_seconds: float = Field(default=10, gt=0, le=60)
     ocr_memory_limit_bytes: int = Field(default=1024 * 1024 * 1024, ge=64 * 1024 * 1024)
@@ -39,3 +43,11 @@ class ParsingSettings(BaseModel):
         if self.chunk_overlap_tokens >= self.chunk_max_tokens:
             raise ValueError("chunk_overlap_tokens must be smaller than chunk_max_tokens")
         return self
+
+
+    @field_validator("ocr_bina_model_dir")
+    @classmethod
+    def validate_model_dir(cls, value: Path | None) -> Path | None:
+        if value is not None and not value.is_absolute():
+            raise ValueError("Bina model directory must be absolute")
+        return value

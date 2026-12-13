@@ -1,0 +1,4 @@
+# Keep this fallback free of model assets and other local files.
+*
+!.gitkeep
+!.gitignore

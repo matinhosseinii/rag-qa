@@ -2,6 +2,7 @@ import json
 from functools import lru_cache
 from typing import Annotated, Literal
 
+from pathlib import Path
 from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic_settings.sources import NoDecode
@@ -11,6 +12,8 @@ from sqlalchemy import URL
 class Settings(BaseSettings):
     parsing_ocr_enabled: bool = False
     parsing_ocr_provider: str = "none"
+    parsing_ocr_bina_model_dir: Path | None = Field(default=None, repr=False)
+    parsing_ocr_cpu_threads: int = Field(default=1, ge=1, le=8)
     parsing_ocr_languages: tuple[str, ...] = ("fas", "eng")
     parsing_ocr_timeout_seconds: float = Field(default=10, gt=0, le=60)
     parsing_ocr_memory_limit_bytes: int = Field(default=1024 * 1024 * 1024, ge=64 * 1024 * 1024)
@@ -42,6 +45,8 @@ class Settings(BaseSettings):
         return ParsingSettings(
             ocr_enabled=self.parsing_ocr_enabled,
             ocr_provider=self.parsing_ocr_provider,
+            ocr_bina_model_dir=self.parsing_ocr_bina_model_dir,
+            ocr_cpu_threads=self.parsing_ocr_cpu_threads,
             ocr_languages=self.parsing_ocr_languages,
             ocr_timeout_seconds=self.parsing_ocr_timeout_seconds,
             ocr_memory_limit_bytes=self.parsing_ocr_memory_limit_bytes,
@@ -262,6 +267,12 @@ class Settings(BaseSettings):
             database=self.postgres_database,
         )
 
+    @field_validator("parsing_ocr_bina_model_dir")
+    @classmethod
+    def validate_bina_model_dir(cls, value: Path | None) -> Path | None:
+        if value is not None and not value.is_absolute():
+            raise ValueError("Bina model directory must be absolute")
+        return value
 
 @lru_cache
 def get_settings() -> Settings:

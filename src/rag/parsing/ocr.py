@@ -1,10 +1,11 @@
-"""Optional local OCR contract; no engine, downloads or network provisioning.
+"""Optional local OCR contract; no downloads or network provisioning.
 
 Providers receive only a bounded RGB raster, never a PDF page. The parser owns
 deadlines and process cleanup. Providers must not detach engine subprocesses.
 """
 from typing import Protocol
 from dataclasses import dataclass
+from pathlib import Path
 from rag.parsing.exceptions import ParsingError
 
 
@@ -35,5 +36,11 @@ class OCRProvider(Protocol):
                 max_pixels: int) -> str: ...
 
 
-def create_provider(name: str) -> OCRProvider:
+def create_provider(name: str, *, model_dir: Path | None = None,
+                    cpu_threads: int = 1) -> OCRProvider:
+    if name == "bina":
+        from rag.parsing.bina import BinaOCRProvider
+
+        return BinaOCRProvider(model_dir=model_dir, cpu_threads=cpu_threads)
+    # Both 'none' and unknown names fail explicitly; no hidden provider fallback.
     raise OCRUnavailable()

@@ -6,3 +6,6 @@ __pycache__
 *.pyc
 tests
 
+# Host-only empty OCR fallback; never include locally placed model assets.
+docker/empty-bina-model/
+

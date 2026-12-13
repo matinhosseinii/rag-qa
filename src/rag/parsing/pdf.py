@@ -173,7 +173,9 @@ def _ocr_worker(connection, content, page_index, settings, provider, deadline,
 
         with pymupdf.open(stream=content, filetype="pdf") as document:
             image = _render_ocr_image(document.load_page(page_index), settings.ocr_max_pixels)
-        adapter = provider if provider is not None else create_provider(settings.ocr_provider)
+        adapter = provider if provider is not None else create_provider(
+            settings.ocr_provider, model_dir=settings.ocr_bina_model_dir,
+            cpu_threads=settings.ocr_cpu_threads)
         text = adapter.extract(image, languages=settings.ocr_languages,
                                timeout_seconds=max(0, deadline - time.monotonic()),
                                max_pixels=settings.ocr_max_pixels)
