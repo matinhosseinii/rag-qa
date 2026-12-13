@@ -19,15 +19,13 @@ Keep tokens and keys out of browser configuration, shell history, screenshots, a
 ## Startup and readiness
 
 1. Follow `confluence-rag/docs/deployment.md` for the shared network, Mock KB dependencies, and explicit migration through `0005_webhook_outbox`. Start the backend and frontend. Use `confluence-rag/docs/demo.md` for synthetic fixtures. If using that guide's separate demo stack, resolve its backend port 8001 collision with RAG before starting, configure the paired backend URLs and JWT settings, and point RAG's service token and index at the demo fixture. Update browser trusted origins if the selected browser origin changes.
-2. With the shared network present and the RAG environment configured, run `docker compose build api worker migrate` from the RAG root on first setup or when application images need updating. For routine startup with those images already built, run:
+2. With the shared network present and the RAG environment configured, start or rebuild the stack from the RAG root using the single `compose.yaml`:
 
    ```bash
-   docker compose config --quiet
-   docker compose up -d --no-build
-   docker compose ps --all
+   docker compose up -d --build
    ```
 
-   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant and Ollama to be healthy. Model provisioning is separate from server health. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
+   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant and Ollama to be healthy. Model provisioning is separate from server health. Optional CPU-only Bina OCR stays disabled with `RAG_PARSING_OCR_ENABLED=false`; the default read-only mount uses `docker/empty-bina-model/`, preserved by `.gitkeep`, and requires no model assets. To enable it, set that flag to lowercase `true`, set `RAG_PARSING_OCR_PROVIDER=bina`, and provide an existing absolute `RAG_BINA_MODEL_HOST_DIR` outside the repository in `.env`, then use the same startup command. Only the Worker build installs OCR extras; its model mount is read-only. See [OCR deployment and limitations](parsing-and-chunking.md#manual-setup-and-verification-not-executed) for the empty-directory fallback, required assets, and CPU sizing. Enabling OCR with only the empty fallback fails explicitly on an eligible page. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
 3. Check both stacks from the host, substituting any configured ports.
 
    ```bash

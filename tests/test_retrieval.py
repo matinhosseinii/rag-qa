@@ -209,6 +209,49 @@ async def test_only_authorized_evidence_is_fetched(dependencies, mode, branches)
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize(('sources', 'expected'), [
+    (['native'], ['native']), (['ocr'], ['ocr']),
+    (['native', 'ocr', 'native'], ['native', 'ocr']),
+    (None, None), ([], None), ('ocr', None),
+    (['native', 'untrusted'], None), ([{'private': 'value'}], None),
+])
+async def test_authorized_provenance_is_validated(dependencies, sources, expected):
+    deps = dependencies
+    deps.client.retrieve.return_value = [point(deps.item, text='authorized',
+        heading_path=[], pdf_pages=[], extraction_sources=sources)]
+    result = await run_search(deps)
+    assert result.results[0].extraction_sources == expected
+    assert result.results[0].model_dump(mode='json')['extraction_sources'] == expected
+    assert 'extraction_sources' in deps.client.retrieve.call_args.kwargs['with_payload']
+    for call in deps.client.query_points.call_args_list:
+        assert 'extraction_sources' not in call.kwargs['with_payload']
+
+
+@pytest.mark.anyio
+async def test_legacy_provenance_is_unknown(dependencies):
+    result = await run_search(dependencies)
+    assert result.results[0].extraction_sources is None
+
+
+@pytest.mark.anyio
+async def test_denied_ocr_metadata_never_becomes_a_search_result(dependencies):
+    deps = dependencies
+    deps.client.query_points.return_value = SimpleNamespace(points=[
+        point(deps.denied, 2.), point(deps.item),
+    ])
+    stored = {
+        str(deps.denied.point_id): point(deps.denied, text='denied metadata',
+            heading_path=[], pdf_pages=[], extraction_sources=['ocr']),
+        str(deps.item.point_id): point(deps.item, text='authorized', heading_path=[], pdf_pages=[]),
+    }
+    deps.client.retrieve.side_effect = lambda **kwargs: [stored[key] for key in kwargs['ids']]
+    result = await run_search(deps)
+    assert len(result.results) == 1 and result.results[0].extraction_sources is None
+    assert deps.client.retrieve.call_args.kwargs['ids'] == [str(deps.item.point_id)]
+    assert 'denied metadata' not in result.model_dump_json()
+
+
+@pytest.mark.anyio
 async def test_empty_lexical_query_still_checks_user_and_index(dependencies):
     deps = dependencies
     assert (await run_search(deps, query="…")).results == []

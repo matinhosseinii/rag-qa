@@ -167,6 +167,8 @@ class VersionedQdrantIndex:
                     "text": chunk.text,
                     "heading_path": list(chunk.heading_path),
                     "pdf_pages": list(chunk.page_numbers),
+                    "extraction_sources": list(chunk.extraction_sources),
+                    "extraction_warnings": list(chunk.warnings),
                     "parser_version": parser_version,
                     "chunker_version": chunker_version,
                     "sparse_pending": not self.hybrid,

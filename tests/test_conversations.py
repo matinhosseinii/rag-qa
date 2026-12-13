@@ -16,6 +16,87 @@ PATH = "/api/v1/conversations"
 ADMIN = "/api/v1/admin/conversations"
 
 
+@pytest.mark.parametrize('sources', [None, ['native'], ['ocr'], ['native', 'ocr']])
+def test_citation_provenance_persists_and_warning_is_reconstructed(monkeypatch, sources):
+    from contextlib import nullcontext
+    from datetime import timedelta
+    from rag import qa
+    from rag.api.conversations import _turn
+    from rag.conversation_models import ConversationTurn, TurnEvidence
+    from test_qa import answer, chunk
+    evidence = chunk()
+    evidence.hit.extraction_sources = sources
+    result = qa.render_answer('question', answer('answered', ('fact', ['E1'])), {'E1': evidence})
+    token = uuid4()
+    conversation = SimpleNamespace(id=uuid4(), reservation_token=token,
+        reservation_expires_at=datetime.now(UTC) + timedelta(hours=1))
+    session = Mock()
+    saved = []
+    session.scalar.return_value = 0
+    session.add.side_effect = saved.append
+    def flush():
+        for row in saved:
+            if isinstance(row, ConversationTurn) and row.id is None:
+                row.id = uuid4()
+    session.flush.side_effect = flush
+    monkeypatch.setattr(store, 'SessionLocal', SimpleNamespace(begin=lambda: nullcontext(session)))
+    monkeypatch.setattr(store, '_conversation', lambda *args, **kwargs: conversation)
+    monkeypatch.setattr(store, 'monotonic', lambda: 0)
+    turn = store.publish(conversation.id, uuid4(), 'key', 'digest', token, 'question',
+                         result, {'E1': evidence}, 100)
+    assert turn.citations[0]['extraction_sources'] == sources
+    assert [row for row in saved if isinstance(row, TurnEvidence)][0].provenance[
+        'source']['extraction_sources'] == sources
+    reconstructed = _turn(turn, True)['response']
+    assert reconstructed['citations'] == result.model_dump(mode='json')['citations']
+    assert reconstructed['ocr_warning'] == result.ocr_warning
+    assert _turn(turn, False)['response'] is None
+
+
+@pytest.mark.parametrize('stored', [None, ['ocr'], ['native'], ['invalid']])
+def test_history_legacy_and_invalid_provenance(stored):
+    from rag import qa
+    from rag.api.conversations import _turn
+    from test_qa import chunk
+    evidence = chunk()
+    citation = qa.Citation(citation_id='E1', **evidence.hit.model_dump(exclude={'text'}))
+    payload = citation.model_dump(mode='json', exclude={'extraction_sources'})
+    if stored is not None:
+        payload['extraction_sources'] = stored
+    turn = SimpleNamespace(sequence_number=1, question='q', created_at=datetime.now(UTC),
+        status='answered', answer='fact [E1]', generation_source='llm', citations=[payload])
+    response = _turn(turn, True)['response']
+    assert response['ocr_warning'] == (qa.OCR_WARNING if stored == ['ocr'] else None)
+    assert response['citations'][0]['extraction_sources'] == (
+        stored if stored in (['ocr'], ['native']) else None)
+
+
+def test_history_api_exposes_warning_only_for_visible_citations(monkeypatch):
+    from rag import qa
+    from test_qa import chunk
+    evidence = chunk()
+    evidence.hit.extraction_sources = ['ocr']
+    citation = qa.Citation(citation_id='E1', **evidence.hit.model_dump(exclude={'text'}))
+    turn = SimpleNamespace(id=uuid4(), sequence_number=1, question='q',
+        created_at=datetime.now(UTC), status='answered', answer='fact [E1]',
+        generation_source='llm', citations=[citation.model_dump(mode='json')])
+    monkeypatch.setattr(store, 'read_turns', Mock(return_value=[(turn, [])]))
+    monkeypatch.setattr(store, 'current_user', AsyncMock())
+    monkeypatch.setattr(store, 'check_conversation', Mock())
+    visibility = AsyncMock(return_value={turn.id})
+    monkeypatch.setattr(store, 'visible_turns', visibility)
+    client = TestClient(create_app())
+    url = f'{PATH}/{uuid4()}/messages'
+    headers = assertion()
+    response = client.get(url, headers=headers)
+    assert response.status_code == 200
+    assert response.json()['messages'][0]['response']['ocr_warning'] == qa.OCR_WARNING
+    visibility.return_value = set()
+    response = client.get(url, headers=headers)
+    assert response.json()['messages'][0]['response'] is None
+    assert qa.OCR_WARNING not in response.text and 'extraction_sources' not in response.text
+
+
 def test_admin_role_comes_from_live_user(monkeypatch):
     user = uuid4()
     kb = AsyncMock()

@@ -33,6 +33,44 @@ def chunk(text="متن فنی HTTP_429", identity=None):
     ))
 
 
+@pytest.mark.parametrize(('sources', 'cited', 'warns'), [
+    (['native'], True, False), (None, True, False),
+    (['ocr'], False, False), (['ocr'], True, True),
+    (['native', 'ocr'], True, True),
+])
+def test_warning_uses_only_final_trusted_citations(sources, cited, warns):
+    native, other = chunk(), chunk()
+    other.hit.extraction_sources = sources
+    result = qa.render_answer('سؤال', answer('answered', ('fact', ['E2' if cited else 'E1'])),
+                              {'E1': native, 'E2': other})
+    assert result.ocr_warning == (qa.OCR_WARNING if warns else None)
+    assert result.model_dump(mode='json')['ocr_warning'] == result.ocr_warning
+    if cited:
+        assert result.citations[0].extraction_sources == sources
+
+
+def test_mixed_citations_warn_and_abstention_does_not():
+    native, ocr = chunk(), chunk()
+    native.hit.extraction_sources = ['native']
+    ocr.hit.extraction_sources = ['ocr']
+    manifest = {'E1': native, 'E2': ocr}
+    result = qa.render_answer('q', answer('partial', ('fact', ['E1', 'E2'])), manifest)
+    assert result.ocr_warning == qa.OCR_WARNING
+    assert [c.extraction_sources for c in result.citations] == [['native'], ['ocr']]
+    assert qa.render_answer('q', answer('insufficient_evidence'), manifest).ocr_warning is None
+    with pytest.raises(InvalidModelOutput):
+        qa.render_answer('q', answer('answered', ('fact', ['E3'])), manifest)
+
+
+def test_llm_cannot_supply_provenance_or_warning():
+    with pytest.raises(ValidationError):
+        ModelAnswer.model_validate({'status': 'answered', 'ocr_warning': 'invented',
+            'statements': [{'text': 'fact', 'evidence_ids': ['E1'], 'extraction_sources': ['native']}]})
+    result = qa.QAResponse(status='insufficient_evidence', answer='no evidence',
+        generation_source='system', citations=[], ocr_warning='invented')
+    assert result.ocr_warning is None
+
+
 @pytest.mark.parametrize(("status", "statements"), [
     ("answered", (("کد HTTP_429 است.", ["E1"]),)),
     ("partial", (("The code is HTTP_429.", ["E1"]),)),
@@ -97,6 +135,18 @@ def dependencies(monkeypatch):
     monkeypatch.setattr(qa, "revalidate_evidence", check)
     monkeypatch.setattr(qa, "create_generation_provider", lambda settings: provider)
     return evidence, retrieve, check, provider
+
+
+@pytest.mark.parametrize('cites_ocr', [False, True])
+def test_public_qa_api_exposes_derived_warning(dependencies, cites_ocr):
+    evidence, _, _, provider = dependencies
+    evidence.chunks[1].hit.extraction_sources = ['ocr']
+    provider.generate.return_value = answer('answered', ('fact', ['E2' if cites_ocr else 'E1']))
+    response = TestClient(create_app()).post(PATH, json={'query': 'question'}, headers=assertion())
+    assert response.status_code == 200
+    body = response.json()
+    assert body['ocr_warning'] == (qa.OCR_WARNING if cites_ocr else None)
+    assert body['citations'][0]['extraction_sources'] == (['ocr'] if cites_ocr else None)
 
 
 async def run_qa():

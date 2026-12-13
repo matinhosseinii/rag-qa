@@ -1,0 +1,202 @@
+[
+  {
+    "id": "image_013",
+    "category": "administrative_letters",
+    "description": "Legal proceeding minutes / evidence preservation",
+    "image": "images/image_013.jpg",
+    "reference_chars": 1933,
+    "bina_cer": 0.10063897763578275,
+    "bina_wer": 0.12694300518134716,
+    "sha256": "9e602e3ee65ee0d6d951d2735cff5a0149a47d42dbc3ea02f98dd801b4b48b23"
+  },
+  {
+    "id": "image_028",
+    "category": "administrative_letters",
+    "description": "Salary/advance payment request",
+    "image": "images/image_028.jpg",
+    "reference_chars": 384,
+    "bina_cer": 0.48342541436464087,
+    "bina_wer": 0.6268656716417911,
+    "sha256": "c5581a412d115e8517ca08ce79696972e678b4e38aa1ffd677b80ec6b782aa57"
+  },
+  {
+    "id": "image_046",
+    "category": "administrative_letters",
+    "description": "Ministry administrative letter",
+    "image": "images/image_046.jpg",
+    "reference_chars": 1020,
+    "bina_cer": 0.23162134944612287,
+    "bina_wer": 0.3670212765957447,
+    "sha256": "f4a7a5fe2b80b030b9c2543925b0eb38d86a6fefb186fb8d568baf8cd26baccc"
+  },
+  {
+    "id": "image_047",
+    "category": "administrative_letters",
+    "description": "Ministry circular",
+    "image": "images/image_047.jpg",
+    "reference_chars": 1820,
+    "bina_cer": 0.12353269983230855,
+    "bina_wer": 0.3817204301075269,
+    "sha256": "0f9800f2c19d5a6bd4fe2df0e8949d331ee14448861866deb79988435d12d0b0"
+  },
+  {
+    "id": "image_051",
+    "category": "administrative_letters",
+    "description": "Formal judiciary-related correspondence",
+    "image": "images/image_051.jpg",
+    "reference_chars": 868,
+    "bina_cer": 0.16136631330977622,
+    "bina_wer": 0.345679012345679,
+    "sha256": "d49264097c6b62c64532a07dbf0eaf85076423c78f6b058f57a67ced8c8bc7a6"
+  },
+  {
+    "id": "image_056",
+    "category": "administrative_letters",
+    "description": "Legal administrative letter",
+    "image": "images/image_056.gif",
+    "reference_chars": 1367,
+    "bina_cer": 0.07451564828614009,
+    "bina_wer": 0.3284671532846715,
+    "sha256": "585fb4f69073fdf84df117d3cd951d579765e69e8776de9f9288b6bbe8ee5d12"
+  },
+  {
+    "id": "image_075",
+    "category": "legal_contract_related",
+    "description": "Company registration change notice",
+    "image": "images/image_075.png",
+    "reference_chars": 3598,
+    "bina_cer": 0.042332492290440144,
+    "bina_wer": 0.22189349112426035,
+    "sha256": "a1f405bf1f0730e59114a4fa8e2081a96d91421869361d629d2ddff3328c0f93"
+  },
+  {
+    "id": "image_093",
+    "category": "legal_contract_related",
+    "description": "Construction site handover minutes with contract fields",
+    "image": "images/image_093.jpg",
+    "reference_chars": 1923,
+    "bina_cer": 0.14718384697130713,
+    "bina_wer": 0.2841225626740947,
+    "sha256": "77ab9153fcb61a4324c2fa8da9eeb606d9b942605f787beee44e2baf7856880a"
+  },
+  {
+    "id": "image_094",
+    "category": "legal_contract_related",
+    "description": "Defect rectification minutes with contract fields",
+    "image": "images/image_094.png",
+    "reference_chars": 1302,
+    "bina_cer": 0.1,
+    "bina_wer": 0.22040816326530613,
+    "sha256": "b0922d37ca4899cb54bfc1eb9b44ee33aace7eaf8ff6e0be2528073e8bf96e92"
+  },
+  {
+    "id": "image_097",
+    "category": "legal_contract_related",
+    "description": "Legal declaration / sale commitment example",
+    "image": "images/image_097.webp",
+    "reference_chars": 1490,
+    "bina_cer": 0.12137931034482759,
+    "bina_wer": 0.24028268551236748,
+    "sha256": "2f3645e107467947c08c177582173c87f8989d8ba52b3e50d0d0f08cefba0354"
+  },
+  {
+    "id": "image_100",
+    "category": "legal_contract_related",
+    "description": "Employment certificate template",
+    "image": "images/image_100.webp",
+    "reference_chars": 1099,
+    "bina_cer": 0.27960526315789475,
+    "bina_wer": 0.3333333333333333,
+    "sha256": "917de5d2ee94f1ed9f33367a2f6b9bb1c360c40acdf2642085acf2def38d92c9"
+  },
+  {
+    "id": "image_073",
+    "category": "formal_reports_minutes",
+    "description": "Report signatories and roles",
+    "image": "images/image_073.png",
+    "reference_chars": 327,
+    "bina_cer": 0.09523809523809523,
+    "bina_wer": 0.19047619047619047,
+    "sha256": "1c47a997d5cb8bc735dccaaf341a47cfc8381c3c91988534bee0920a93732723"
+  },
+  {
+    "id": "image_074",
+    "category": "formal_reports_minutes",
+    "description": "Internal controls report",
+    "image": "images/image_074.png",
+    "reference_chars": 1339,
+    "bina_cer": 0.030943396226415093,
+    "bina_wer": 0.212,
+    "sha256": "ab10bac2dda6de7cd2a514d2512e88e27cc73b1946ec19676fa0aff62dd905b8"
+  },
+  {
+    "id": "image_092",
+    "category": "formal_reports_minutes",
+    "description": "Government planning/process document",
+    "image": "images/image_092.jpg",
+    "reference_chars": 2447,
+    "bina_cer": 0.24476987447698745,
+    "bina_wer": 0.3926940639269406,
+    "sha256": "106e66a943245b1275b96c245fa1ea9a38f78ab7a1605d2d6941ff94302d7a79"
+  },
+  {
+    "id": "image_099",
+    "category": "formal_reports_minutes",
+    "description": "Research progress report form",
+    "image": "images/image_099.jpg",
+    "reference_chars": 1943,
+    "bina_cer": 0.2346616065781151,
+    "bina_wer": 0.09401709401709402,
+    "sha256": "e2831a7a55ae50a1fa8ae9b0d1b8ecb99b41a7bc20c65ff49eda68edf38d296a"
+  },
+  {
+    "id": "image_033",
+    "category": "forms_tables",
+    "description": "Invoice",
+    "image": "images/image_033.jpg",
+    "reference_chars": 906,
+    "bina_cer": 0.48288075560802834,
+    "bina_wer": 0.6900584795321637,
+    "sha256": "d4862f16079d38dee99c05f3cb4ba29649b575a5c36a245024ac9068d34bf7cb"
+  },
+  {
+    "id": "image_054",
+    "category": "forms_tables",
+    "description": "Training hours table",
+    "image": "images/image_054.jpg",
+    "reference_chars": 585,
+    "bina_cer": 0.36398467432950193,
+    "bina_wer": 0.5648854961832062,
+    "sha256": "9402a9acfb9bbbb1c94f3ef3f4af25eaa293d6ad4f6382c15f7ecb70df676642"
+  },
+  {
+    "id": "image_096",
+    "category": "forms_tables",
+    "description": "Vehicle pricing table",
+    "image": "images/image_096.jpg",
+    "reference_chars": 965,
+    "bina_cer": 0.35527809307604996,
+    "bina_wer": 0.6587301587301587,
+    "sha256": "c43b1640eeea351171042fb1630fe391d7fd39e7a1477af9fa05d8e5e14fa8ff"
+  },
+  {
+    "id": "image_044",
+    "category": "technical_proxies",
+    "description": "Factory design instructional slide (technical proxy)",
+    "image": "images/image_044.jpg",
+    "reference_chars": 345,
+    "bina_cer": 0.12012012012012012,
+    "bina_wer": 0.26229508196721313,
+    "sha256": "771d8f0b2f8439748102bf11c2408c732c5dd1834a74085b4c914a3ed8ea0799"
+  },
+  {
+    "id": "image_071",
+    "category": "technical_proxies",
+    "description": "Technical exam with English terminology (not ADR)",
+    "image": "images/image_071.png",
+    "reference_chars": 1666,
+    "bina_cer": 0.23339427178549665,
+    "bina_wer": 0.41297935103244837,
+    "sha256": "5e03091c701d93257e9729a7f1fb9d0f4ab13be08774879300adeec2a73d4509"
+  }
+]

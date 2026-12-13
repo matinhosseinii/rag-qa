@@ -1,0 +1,675 @@
+{
+  "dataset": "ocr_retrieval_pilot_20",
+  "version": "pilot-approved-frozen-2",
+  "relevance_level": "document",
+  "notes": "Frozen pilot: 50 document-level queries reviewed against reference transcriptions; ocrret_010 through ocrret_012 additionally approved by the developer. Previous review notes are retained as history. Relevant documents are not exhaustively identified; no independent verification beyond the documented pilot review is asserted.",
+  "queries": [
+    {
+      "query_id": "ocrret_001",
+      "question": "صورتجلسه تأمین دلیل عدم حضور فروشنده در دفترخانه و آمادگی خریدار برای پرداخت باقی ثمن کدام است؟",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_013"
+      ],
+      "source_document_id": "image_013",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_002",
+      "question": "در کدام صورتجلسه اجرای قرار تأمین دلیل ساعت ۱۴ پایان یافت؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_013"
+      ],
+      "source_document_id": "image_013",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Reference distinguishes end of execution at 14:00 from leaving at 14:30.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_003",
+      "question": "سندی درباره ثبت دلایل حضور خریدار و عدم حضور طرف معامله در دفترخانه پیدا کن.",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_013"
+      ],
+      "source_document_id": "image_013",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_004",
+      "question": "فرم درخواست مساعده از محل حقوق و مزایا برای کارکنان کدام است؟",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_028"
+      ],
+      "source_document_id": "image_028",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_005",
+      "question": "در چه فرمی تأیید مدیر مالی برای پرداخت مساعده پیش بینی شده است؟",
+      "query_type": "keyword",
+      "relevant_document_ids": [
+        "image_028"
+      ],
+      "source_document_id": "image_028",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_006",
+      "question": "نمونه فرم تقاضای پیش پرداخت حقوق با امضای درخواست کننده را پیدا کن.",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_028"
+      ],
+      "source_document_id": "image_028",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_007",
+      "question": "نامه وزارت امور اقتصادی درباره اعلام درآمدهای واریزی دستگاه اجرایی به خزانه کدام است؟",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_046"
+      ],
+      "source_document_id": "image_046",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_008",
+      "question": "نامه شماره ۵۳/۸۳۰۵۷ مربوط به چه موضوعی است؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_046"
+      ],
+      "source_document_id": "image_046",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_009",
+      "question": "مکاتبه‌ای درباره تأثیر وصول به موقع درآمدهای بودجه بر پرداخت درخواست وجه پیدا کن.",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_046"
+      ],
+      "source_document_id": "image_046",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_010",
+      "question": "بخشنامه شورای عالی کار درباره حداقل مزد روزانه کارگران سال ۱۴۰۲ را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_047"
+      ],
+      "source_document_id": "image_047",
+      "judgment_status": "developer_approved",
+      "review_note": "The reference transcription has inconsistent header dates/years; verify exact numeric claim against higher-resolution original before including in scored set.",
+      "approved": true,
+      "eligible_for_scoring": true,
+      "previous_judgment_status": "needs_image_numeric_verification",
+      "approval_note": "Manually approved by developer per task instruction; prior review note retained as historical metadata."
+    },
+    {
+      "query_id": "ocrret_011",
+      "question": "کدام سند حداقل مزد روزانه ۱۷۶۹۴۲۸ ریال را اعلام می‌کند؟",
+      "query_type": "numeric",
+      "relevant_document_ids": [
+        "image_047"
+      ],
+      "source_document_id": "image_047",
+      "judgment_status": "developer_approved",
+      "review_note": "The reference transcription has inconsistent header dates/years; verify exact numeric claim against higher-resolution original before including in scored set.",
+      "approved": true,
+      "eligible_for_scoring": true,
+      "previous_judgment_status": "needs_image_numeric_verification",
+      "approval_note": "Manually approved by developer per task instruction; prior review note retained as historical metadata."
+    },
+    {
+      "query_id": "ocrret_012",
+      "question": "در کدام بخشنامه افزایش ۲۱ درصدی سایر سطوح مزدی مطرح شده است؟",
+      "query_type": "numeric",
+      "relevant_document_ids": [
+        "image_047"
+      ],
+      "source_document_id": "image_047",
+      "judgment_status": "developer_approved",
+      "review_note": "The reference transcription has inconsistent header dates/years; verify exact numeric claim against higher-resolution original before including in scored set.",
+      "approved": true,
+      "eligible_for_scoring": true,
+      "previous_judgment_status": "needs_image_numeric_verification",
+      "approval_note": "Manually approved by developer per task instruction; prior review note retained as historical metadata."
+    },
+    {
+      "query_id": "ocrret_013",
+      "question": "نامه کانون سردفتران درباره حذف الزام ارسال صورتحساب ماهانه دفاتر اسناد رسمی را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_051"
+      ],
+      "source_document_id": "image_051",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_014",
+      "question": "مکاتبه شماره ۸۹۲۷ درباره طرح ثبت آنی به چه موضوعی مربوط است؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_051"
+      ],
+      "source_document_id": "image_051",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_015",
+      "question": "چه نامه‌ای درخواست بررسی ضرورت ثبت دوباره مبالغ اسناد در دفتر گردش را دارد؟",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_051"
+      ],
+      "source_document_id": "image_051",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_016",
+      "question": "نامه حقوقی درباره بطلان بند الف ماده ۶۶ آیین دادرسی دیوان عدالت اداری کدام است؟",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_056"
+      ],
+      "source_document_id": "image_056",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_017",
+      "question": "کدام نامه به دادنامه شماره ۵۹ هیئت عمومی دیوان عدالت اداری اشاره می‌کند؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_056"
+      ],
+      "source_document_id": "image_056",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_018",
+      "question": "نوشته زین العابدین زاخری خطاب به رئیس دیوان عدالت اداری را پیدا کن.",
+      "query_type": "entity",
+      "relevant_document_ids": [
+        "image_056"
+      ],
+      "source_document_id": "image_056",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_019",
+      "question": "آگهی تبدیل شرکت صنایع دامپروری و لبنی رضوی از سهامی خاص به سهامی عام را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_075"
+      ],
+      "source_document_id": "image_075",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_020",
+      "question": "آگهی شرکت با شناسه ملی ۱۰۳۸۰۰۲۶۷۹۲ کدام است؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_075"
+      ],
+      "source_document_id": "image_075",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_021",
+      "question": "در کدام سند اساسنامه جدید با ۵۶ ماده و ۱۳ تبصره تصویب شده است؟",
+      "query_type": "numeric",
+      "relevant_document_ids": [
+        "image_075"
+      ],
+      "source_document_id": "image_075",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_022",
+      "question": "صورتجلسه تحویل زمین پروژه به پیمانکار برای آغاز عملیات اجرایی را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_093"
+      ],
+      "source_document_id": "image_093",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_023",
+      "question": "کدام فرم تحویل زمین به ماده ۲۸ شرایط عمومی پیمان استناد می‌کند؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_093"
+      ],
+      "source_document_id": "image_093",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_024",
+      "question": "سندی درباره تشکیل کمیسیون تحویل زمین و تحویل محل اجرای پروژه به پیمانکار پیدا کن.",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_093"
+      ],
+      "source_document_id": "image_093",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_025",
+      "question": "صورتجلسه رفع نواقص پیش از تحویل موقت پروژه را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_094"
+      ],
+      "source_document_id": "image_094",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_026",
+      "question": "در کدام فرم هزینه رفع نواقص به اضافه ۱۵ درصد از مطالبات پیمانکار کسر می‌شود؟",
+      "query_type": "numeric",
+      "relevant_document_ids": [
+        "image_094"
+      ],
+      "source_document_id": "image_094",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_027",
+      "question": "کدام صورتجلسه درباره تاریخ شروع دوره تضمین پس از رفع نقص بحث می‌کند؟",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_094"
+      ],
+      "source_document_id": "image_094",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_028",
+      "question": "نمونه اظهارنامه حقوقی درباره تعهد بیع و انتقال رسمی آپارتمان در دفترخانه را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_097"
+      ],
+      "source_document_id": "image_097",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_029",
+      "question": "کدام اظهارنامه به عدم حضور متعهد در دفترخانه و مطالبه خسارت قرارداد اشاره دارد؟",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_097"
+      ],
+      "source_document_id": "image_097",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_030",
+      "question": "برگ اظهارنامه مربوط به ثبت و ابلاغ تعهد بیع را پیدا کن.",
+      "query_type": "keyword",
+      "relevant_document_ids": [
+        "image_097"
+      ],
+      "source_document_id": "image_097",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_031",
+      "question": "نمونه گواهی اشتغال به کار برای ارائه به بانک و درخواست وام را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_100"
+      ],
+      "source_document_id": "image_100",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_032",
+      "question": "کدام گواهی اشتغال تصریح می‌کند شرکت تعهد مالی در قبال وام ندارد؟",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_100"
+      ],
+      "source_document_id": "image_100",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_033",
+      "question": "گزارش دارای جدول نام و سمت امضاکنندگان هیئت مدیره را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_073"
+      ],
+      "source_document_id": "image_073",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_034",
+      "question": "کدام گزارش در تاریخ ۱۴۰۵/۰۴/۱۳ صادر شده و اسامی اعضای هیئت مدیره را دارد؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_073"
+      ],
+      "source_document_id": "image_073",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_035",
+      "question": "گزارش کنترل‌های داخلی حاکم بر گزارشگری مالی شرکت پالایش نفت بندرعباس را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_074"
+      ],
+      "source_document_id": "image_074",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_036",
+      "question": "کدام گزارش مسئولیت هیئت مدیره در پیشگیری و کشف تحریف‌های بااهمیت مالی را توضیح می‌دهد؟",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_074"
+      ],
+      "source_document_id": "image_074",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_037",
+      "question": "دستورالعمل مدل‌سازی فرایند شامل شناسایی زیرفرایندهای سطح دو را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_092"
+      ],
+      "source_document_id": "image_092",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_038",
+      "question": "در کدام سند الگوهای فعالیت مثل آماده‌سازی، ذخیره‌سازی و تصمیم‌گیری آمده است؟",
+      "query_type": "keyword",
+      "relevant_document_ids": [
+        "image_092"
+      ],
+      "source_document_id": "image_092",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_039",
+      "question": "فرم تأیید گزارش پیشرفت طرح تحقیقاتی برای قطعی کردن سند هزینه را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_099"
+      ],
+      "source_document_id": "image_099",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_040",
+      "question": "کدام فرم به تبصره ۲ بند و ماده ۴۵ آیین‌نامه مالی و معاملاتی دانشگاه‌ها اشاره می‌کند؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_099"
+      ],
+      "source_document_id": "image_099",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_041",
+      "question": "فاکتور فروش شیشه با ردیف کرایه حمل و جمع کل ریالی را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_033"
+      ],
+      "source_document_id": "image_033",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_042",
+      "question": "فاکتور شماره ۱۰۴ با تاریخ ۱۳۹۵/۰۳/۰۷ کدام است؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_033"
+      ],
+      "source_document_id": "image_033",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_043",
+      "question": "جدول استاندارد آموزش شایستگی پایتون با ساعات نظری و عملی را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_054"
+      ],
+      "source_document_id": "image_054",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_044",
+      "question": "کدام جدول آموزش به CSV و JSON و XML و Lambda و MySQL اشاره دارد؟",
+      "query_type": "keyword",
+      "relevant_document_ids": [
+        "image_054"
+      ],
+      "source_document_id": "image_054",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_045",
+      "question": "جدول مقایسه قیمت کارخانه و قیمت بازار خودروهای داخلی را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_096"
+      ],
+      "source_document_id": "image_096",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_046",
+      "question": "در کدام جدول قیمت خودروهای پراید ۱۳۱ و پژو ۲۰۶ تیپ ۵ در تاریخ ۱۳۹۷/۰۵/۰۷ آمده است؟",
+      "query_type": "identifier",
+      "relevant_document_ids": [
+        "image_096"
+      ],
+      "source_document_id": "image_096",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_047",
+      "question": "اسلایدی درباره کاربردهای طراحی کارخانه و تغییر چیدمان بخش‌های تولید را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_044"
+      ],
+      "source_document_id": "image_044",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_048",
+      "question": "کدام سند طراحی کارخانه را برای کاهش هزینه و جایگزینی دستگاه‌های قدیمی مطرح می‌کند؟",
+      "query_type": "paraphrase",
+      "relevant_document_ids": [
+        "image_044"
+      ],
+      "source_document_id": "image_044",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_049",
+      "question": "سؤال امتحانی درباره ارتباط تجزیه SVD و تحلیل مؤلفه‌های اصلی PCA را پیدا کن.",
+      "query_type": "semantic",
+      "relevant_document_ids": [
+        "image_071"
+      ],
+      "source_document_id": "image_071",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    },
+    {
+      "query_id": "ocrret_050",
+      "question": "در کدام برگه سؤال تجزیه ماتریس X به صورت USVT مطرح شده است؟",
+      "query_type": "keyword",
+      "relevant_document_ids": [
+        "image_071"
+      ],
+      "source_document_id": "image_071",
+      "judgment_status": "reviewed_against_reference_transcript",
+      "review_note": "Document-level relevance checked against reference transcription; not an exhaustive image-level or multi-relevance judgment.",
+      "approved": true,
+      "eligible_for_scoring": true
+    }
+  ],
+  "scoring_policy": {
+    "include_statuses": [
+      "reviewed_against_reference_transcript",
+      "developer_approved"
+    ],
+    "exclude_statuses": [],
+    "scored_query_count": 50,
+    "held_out_query_count": 0,
+    "relevance_unit": "document"
+  },
+  "frozen": true
+}

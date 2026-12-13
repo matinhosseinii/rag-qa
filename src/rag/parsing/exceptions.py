@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+CLEANUP_FAILURE_CODES = frozenset({
+    "ocr_cleanup_failed", "ocr_cleanup_unconfirmed", "pdf_cleanup_failed",
+})
+
 
 class ParsingError(ValueError):
     """Safe parser failure that never includes document content."""
@@ -7,6 +11,13 @@ class ParsingError(ValueError):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
+        self.cleanup_failures: tuple[str, ...] = ()
+
+    def record_cleanup_failure(self, code: str) -> None:
+        """Attach fixed, content-free diagnostics without replacing this error."""
+        if code not in CLEANUP_FAILURE_CODES:
+            raise ValueError("Unknown parser cleanup failure code")
+        self.cleanup_failures = tuple(dict.fromkeys((*self.cleanup_failures, code)))
 
 
 class EmptyDocumentError(ParsingError):

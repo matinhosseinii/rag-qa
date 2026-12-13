@@ -272,6 +272,7 @@ class StructureAwareChunker:
                         page_numbers=page_numbers,
                         block_indices=indices,
                         block_kinds=kinds,
+                        extraction_sources=tuple(dict.fromkeys(document.blocks[i].extraction_source for i in indices)),
                         warnings=warnings,
                     )
                 )

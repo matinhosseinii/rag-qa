@@ -24,6 +24,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ocr = [
+  "onnxruntime>=1.17,<2",
+  "numpy>=1.26,<3",
+  "opencv-python-headless>=4.9,<5",
+  "pillow>=10,<13",
+  "pypdfium2>=4,<6",
+  "rapidfuzz>=3,<4",
+]
 dev = [
   "pytest>=8.3,<9",
 ]
@@ -44,5 +52,8 @@ packages = ["src/rag"]
 [tool.pytest.ini_options]
 addopts = "-ra"
 testpaths = ["tests"]
-markers = ["ollama: opt-in checks against real provisioned Ollama models"]
+markers = [
+  "ollama: opt-in checks against real provisioned Ollama models",
+  "bina: opt-in checks against locally provisioned Bina ONNX assets",
+]
 

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import threading
 from uuid import UUID
 
 import pytest
@@ -264,33 +263,29 @@ def test_pdf_page_and_extracted_text_limits_are_enforced() -> None:
 
 
 class _FakeConnection:
-    def __init__(
-        self,
-        *,
-        response: bytes | None = None,
-        block_until_closed: bool = False,
-    ) -> None:
+    def __init__(self, *, response=None, block_until_closed=False):
+        from multiprocessing.connection import Pipe
+        self.reader, self.writer = Pipe(duplex=False)
         self.closed = False
-        self.response = response
-        self.block_until_closed = block_until_closed
-        self.closed_event = threading.Event()
+        if response is not None:
+            self.writer.send_bytes(response)
+        if not block_until_closed:
+            self.writer.close()
 
-    def recv_bytes(self, maxlength: int | None = None) -> bytes:
-        if self.response is not None:
-            return self.response
-        if self.block_until_closed:
-            self.closed_event.wait()
-        raise EOFError
+    def fileno(self):
+        return self.reader.fileno()
 
-    def close(self) -> None:
+    def close(self):
         self.closed = True
-        self.closed_event.set()
+        self.reader.close()
+        self.writer.close()
 
 
 class _FakeProcess:
     def __init__(self, *, alive: bool) -> None:
         self.alive = alive
         self.terminated = False
+        self.pid = 1234
 
     def start(self) -> None:
         return None
@@ -308,6 +303,9 @@ class _FakeProcess:
     def kill(self) -> None:
         self.alive = False
 
+    def close(self) -> None:
+        pass
+
 
 class _FakeContext:
     def __init__(
@@ -321,6 +319,10 @@ class _FakeContext:
 
     def Pipe(self, duplex: bool = False):
         return self.receive, self.send
+
+    def Value(self, *args, **kwargs):
+        from types import SimpleNamespace
+        return SimpleNamespace(value=0)
 
     def Process(self, **kwargs):
         return self.process

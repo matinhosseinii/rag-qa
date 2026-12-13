@@ -4,6 +4,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+from rag.parsing.quality import QualityIssue
 
 BlockKind = Literal[
     "heading",
@@ -25,6 +26,7 @@ class ParsedBlock(BaseModel):
     heading_path: tuple[str, ...] = ()
     page_number: int | None = Field(default=None, ge=1)
     bbox: tuple[float, float, float, float] | None = None
+    extraction_source: Literal["native", "ocr"] = "native"
     language: str | None = None
     warnings: tuple[str, ...] = ()
 
@@ -61,6 +63,15 @@ class RawPdfSpan(BaseModel):
         }
 
 
+class PageExtraction(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    page_number: int = Field(ge=1)
+    native_text: str = Field(repr=False)
+    ocr_text: str | None = Field(default=None, repr=False)
+    selected_source: Literal["native", "ocr"] = "native"
+    issues: tuple["QualityIssue", ...] = ()
+
+
 class ParsedDocument(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -68,6 +79,7 @@ class ParsedDocument(BaseModel):
     media_type: Literal["text/markdown", "application/pdf"]
     content_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     blocks: tuple[ParsedBlock, ...] = Field(repr=False)
+    pages: tuple[PageExtraction, ...] = Field(default=(), repr=False)
     raw_pdf_spans: tuple[RawPdfSpan, ...] = Field(default=(), repr=False)
     warnings: tuple[str, ...] = ()
     source_version: str | None = None
@@ -81,6 +93,8 @@ class ParsedDocument(BaseModel):
             "warnings": self.warnings,
             "block_count": len(self.blocks),
             "raw_pdf_span_count": len(self.raw_pdf_spans),
+            "pages": [{"page_number": p.page_number, "selected_source": p.selected_source,
+                       "issues": [i.model_dump() for i in p.issues]} for p in self.pages],
             "blocks": [block.diagnostic_metadata() for block in self.blocks],
         }
 
@@ -97,6 +111,7 @@ class Chunk(BaseModel):
     page_numbers: tuple[int, ...] = ()
     block_indices: tuple[int, ...]
     block_kinds: tuple[BlockKind, ...]
+    extraction_sources: tuple[Literal["native", "ocr"], ...] = ()
     warnings: tuple[str, ...] = ()
 
     def diagnostic_metadata(self) -> dict[str, object]:
