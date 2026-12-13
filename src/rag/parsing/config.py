@@ -10,6 +10,13 @@ class ParsingSettings(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    ocr_enabled: bool = False
+    ocr_provider: str = "none"
+    ocr_languages: tuple[str, ...] = ("fas", "eng")
+    ocr_timeout_seconds: float = Field(default=10, gt=0, le=60)
+    ocr_memory_limit_bytes: int = Field(default=1024 * 1024 * 1024, ge=64 * 1024 * 1024)
+    ocr_max_pages: int = Field(default=5, ge=1, le=100)
+    ocr_max_pixels: int = Field(default=4_000_000, ge=1, le=20_000_000)
     quality_min_alnum: int = Field(default=16, ge=1)
     pdf_max_bytes: int = Field(default=25 * 1024 * 1024, ge=1)
     pdf_max_pages: int = Field(default=500, ge=1)

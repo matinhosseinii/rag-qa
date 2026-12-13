@@ -26,7 +26,7 @@ class ParsedBlock(BaseModel):
     heading_path: tuple[str, ...] = ()
     page_number: int | None = Field(default=None, ge=1)
     bbox: tuple[float, float, float, float] | None = None
-    extraction_source: Literal["native"] = "native"
+    extraction_source: Literal["native", "ocr"] = "native"
     language: str | None = None
     warnings: tuple[str, ...] = ()
 
@@ -67,7 +67,8 @@ class PageExtraction(BaseModel):
     model_config = ConfigDict(frozen=True)
     page_number: int = Field(ge=1)
     native_text: str = Field(repr=False)
-    selected_source: Literal["native"] = "native"
+    ocr_text: str | None = Field(default=None, repr=False)
+    selected_source: Literal["native", "ocr"] = "native"
     issues: tuple["QualityIssue", ...] = ()
 
 
@@ -110,7 +111,7 @@ class Chunk(BaseModel):
     page_numbers: tuple[int, ...] = ()
     block_indices: tuple[int, ...]
     block_kinds: tuple[BlockKind, ...]
-    extraction_sources: tuple[Literal["native"], ...] = ()
+    extraction_sources: tuple[Literal["native", "ocr"], ...] = ()
     warnings: tuple[str, ...] = ()
 
     def diagnostic_metadata(self) -> dict[str, object]:
