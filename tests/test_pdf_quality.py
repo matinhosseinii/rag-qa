@@ -730,5 +730,7 @@ async def test_qdrant_provenance_is_additive_and_old_hits_remain_valid():
     assert 'nearly_empty_page' in payload['extraction_warnings']
     old_hit = dict(document_type='attachment', document_id=str(ID), chunk_id=chunks[0].chunk_id,
                    text=chunks[0].text, heading_path=[], page_number=1)
-    assert SearchHit.model_validate(old_hit) == SearchHit.model_validate({**old_hit,
-        'extraction_sources': payload['extraction_sources'], 'extraction_warnings': payload['extraction_warnings']})
+    assert SearchHit.model_validate(old_hit).extraction_sources is None
+    assert SearchHit.model_validate({**old_hit,
+        'extraction_sources': payload['extraction_sources'],
+        'extraction_warnings': payload['extraction_warnings']}).extraction_sources == ['native']

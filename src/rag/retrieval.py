@@ -8,7 +8,7 @@ from threading import Event
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, field_validator
 from sqlalchemy import select, tuple_
 
 from rag.collection_routing import HYBRID, load_route
@@ -27,6 +27,21 @@ from rag.qdrant import create_qdrant_client, deterministic_point_id, valid_dense
 
 Mode = Literal["dense", "sparse", "hybrid"]
 ChunkId = Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{64}$")]
+
+
+def _extraction_sources(value: object) -> list[str] | None:
+    # Missing, empty, or malformed metadata is unknown, never implicitly native.
+    # Reject the entire malformed field rather than exposing partial raw values.
+    if not isinstance(value, (list, tuple)) or not value or not all(
+        isinstance(item, str) and item in ("native", "ocr") for item in value
+    ):
+        return None
+    return list(dict.fromkeys(value))
+
+
+ExtractionSources = Annotated[
+    list[Literal["native", "ocr"]] | None, BeforeValidator(_extraction_sources),
+]
 
 
 class SearchRequest(BaseModel):
@@ -53,6 +68,7 @@ class SearchHit(BaseModel):
     heading_path: list[str]
     page_number: int | None = None
     page_numbers: list[int] | None = None
+    extraction_sources: ExtractionSources = None
 
 
 class SearchResponse(BaseModel):
@@ -88,13 +104,14 @@ class CandidateIdentity(BaseModel):
 
 
 IDENTITY_FIELDS = tuple(CandidateIdentity.model_fields)
-EVIDENCE_FIELDS = (*IDENTITY_FIELDS, "text", "heading_path", "pdf_pages")
+EVIDENCE_FIELDS = (*IDENTITY_FIELDS, "text", "heading_path", "pdf_pages", "extraction_sources")
 
 
 class Evidence(CandidateIdentity):
     text: Annotated[str, StringConstraints(strict=True, min_length=1, max_length=100_000)]
     heading_path: list[Annotated[str, StringConstraints(strict=True)]]
     pdf_pages: list[Annotated[int, Field(strict=True, ge=1)]]
+    extraction_sources: ExtractionSources = None
 
 
 @dataclass(frozen=True)
@@ -347,6 +364,7 @@ async def retrieve_evidence(settings: Settings, request: SearchRequest, user_id:
             filename=filename if isinstance(filename, str) else None,
             page_number=chunk.pdf_pages[0] if len(chunk.pdf_pages) == 1 else None,
             page_numbers=chunk.pdf_pages if len(chunk.pdf_pages) > 1 else None,
+            extraction_sources=chunk.extraction_sources,
         )))
     return AuthorizedEvidence(baseline, fingerprint, tuple(results))
 

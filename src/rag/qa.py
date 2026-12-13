@@ -10,7 +10,7 @@ from email.utils import parsedate_to_datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 from rag.config import Settings
 from rag.generation import (
@@ -19,11 +19,15 @@ from rag.generation import (
 )
 from rag.mock_kb.models import DocumentType
 from rag.retrieval import (
-    AuthorizedEvidence, ChunkId, SearchRequest, retrieve_evidence, revalidate_evidence,
+    AuthorizedEvidence, ChunkId, ExtractionSources, SearchRequest, retrieve_evidence, revalidate_evidence,
 )
 
 logger = logging.getLogger(__name__)
 _INLINE_CITATION = re.compile(r"\[\s*E\d+\b", re.IGNORECASE)
+OCR_WARNING = (
+    "بخشی از این پاسخ بر اساس متن استخراج‌شده با OCR تهیه شده است و ممکن است شامل خطا باشد. "
+    "برای اطمینان از جزئیات، به‌ویژه تاریخ‌ها، اعداد و مفاد قرارداد، اصل سند را بررسی کنید."
+)
 
 
 class Citation(BaseModel):
@@ -36,6 +40,11 @@ class Citation(BaseModel):
     heading_path: list[str]
     page_number: int | None = None
     page_numbers: list[int] | None = None
+    extraction_sources: ExtractionSources = None
+
+
+def ocr_warning_for_citations(citations: list[Citation]) -> str | None:
+    return OCR_WARNING if any("ocr" in (item.extraction_sources or ()) for item in citations) else None
 
 
 class QAResponse(BaseModel):
@@ -43,6 +52,13 @@ class QAResponse(BaseModel):
     answer: str
     generation_source: Literal["llm", "system"]
     citations: list[Citation]
+
+    @computed_field
+    @property
+    def ocr_warning(self) -> str | None:
+        # Read-only output derived from the actual trusted citation list. It is
+        # neither a model-generated claim nor a second persistent source of truth.
+        return ocr_warning_for_citations(self.citations)
 
 
 def select_evidence(settings: Settings, evidence: AuthorizedEvidence, query: str = "") -> AuthorizedEvidence:

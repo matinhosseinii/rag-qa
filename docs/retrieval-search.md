@@ -71,6 +71,20 @@ limit 2,000 characters, 50 candidates per branch, RRF constant 60, a
 150-second request deadline, and 100 documents per permission batch.
 Candidate limits are server-controlled.
 
+Search results include nullable `extraction_sources`: a validated, deduplicated
+list containing `native`, `ocr`, or both. `ocr` means at least part of the chunk
+text selected for indexing came from OCR; it is not a recognition-confidence
+score. Native text with an unselected OCR alternative is still native evidence.
+The field is fetched with chunk content only after authorization, not with the
+initial candidate identities. Ranking, filtering, and permission checks are
+unchanged, and unauthorized metadata is not returned.
+
+Legacy payloads without this field, empty lists, and malformed fields return
+`null` (unknown), never an inferred `native`. A field containing any unsupported
+value is treated as wholly unknown; raw payload values are not exposed. Existing
+collections remain readable without reindexing. `null` is not proof that OCR
+was absent.
+
 The deadline covers reading the body and running retrieval, including the final
 checks. Cancellation stops the async HTTP work and prevents a subsequent
 Qdrant branch from being started. A synchronous Qdrant or PostgreSQL call

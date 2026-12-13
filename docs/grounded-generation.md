@@ -11,12 +11,44 @@ bounded JSON input as search. Identity comes only from the verified subject.
 and default top-K is 5, with a maximum of 20. The body is capped at 32 KiB.
 Extra fields, including identity, model, and collection overrides, are rejected.
 
-The response contains `status`, `answer`, `generation_source`, and `citations`.
+The response contains `status`, `answer`, `generation_source`, `citations`, and
+nullable `ocr_warning`.
 The backend appends citation markers such as `[E1]` to individual statements.
 Each citation resolves to an authorized document UUID and existing SHA-256
 chunk ID, with title, filename, heading or PDF page provenance when available.
 Treat the answer as untrusted plain text. The response is non-streaming and
-uses `Cache-Control: no-store`. No conversation or answer is stored in this milestone.
+uses `Cache-Control: no-store`. This single-turn endpoint does not persist its
+response; conversation endpoints use their existing turn storage.
+
+Each citation carries nullable `extraction_sources` copied from the authorized
+retrieval chunk. The backend derives the read-only `ocr_warning` from citations
+actually referenced by accepted final statements, not from all retrieval or
+context candidates. If any final citation includes `ocr`, the response contains:
+
+> بخشی از این پاسخ بر اساس متن استخراج‌شده با OCR تهیه شده است و ممکن است شامل خطا باشد. برای اطمینان از جزئیات، به‌ویژه تاریخ‌ها، اعداد و مفاد قرارداد، اصل سند را بررسی کنید.
+
+The warning is deterministic backend text, including for English answers; the
+LLM neither generates it nor assigns citation provenance. Native-only citations,
+uncited OCR candidates, and ordinary abstentions without citations return
+`ocr_warning: null`. Mixed native/OCR citations trigger the same warning once.
+Unknown legacy or invalid provenance stays `null` and does not by itself trigger
+the warning. Consequently, no warning is not a guarantee of OCR-free evidence.
+No prompt, ranking, selection threshold or answer status changes are involved.
+
+OCR may misread dates, numbers, punctuation, identifiers, or contract terms.
+Review the original document for sensitive facts; the warning does not measure
+accuracy or prove semantic support for a generated statement.
+Provenance is at chunk granularity: a mixed chunk triggers the warning even if
+the particular words supporting a claim may have come from its native portion.
+
+Conversation endpoints persist provenance in the existing citation JSON and
+evidence metadata, with no new database columns. Visible history and idempotent
+replays derive the warning again from stored validated citations, rather than
+storing a redundant warning string. Legacy citations reconstruct with unknown
+provenance. Revoked or unavailable responses remain withheld as before, including
+their citation provenance and warning. Prior answers remain non-authoritative;
+follow-up resolution still uses only authorized previous questions and fresh
+retrieval for new evidence.
 
 Valid statuses are `answered`, `partial`, `conflicting_evidence`, and
 `insufficient_evidence`. A successful retrieval with no eligible chunks

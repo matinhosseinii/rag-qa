@@ -15,6 +15,7 @@ from rag.api.retrieval import bearer, parse_search_request, verify_search_identi
 from rag.config import Settings, get_settings
 from rag.generation import InvalidModelOutput
 from rag.retrieval import SearchUserDenied
+from rag.qa import Citation, ocr_warning_for_citations
 
 import logging
 
@@ -84,12 +85,15 @@ def _error(status, detail):
 
 
 def _turn(turn, visible):
+    citations = [Citation.model_validate(item) for item in turn.citations] if visible else []
     return {
         "sequence_number": turn.sequence_number, "question": turn.question,
         "created_at": turn.created_at, "unavailable": not visible,
         "response": {
             "status": turn.status, "answer": turn.answer,
-            "generation_source": turn.generation_source, "citations": turn.citations,
+            "generation_source": turn.generation_source,
+            "citations": [item.model_dump(mode="json") for item in citations],
+            "ocr_warning": ocr_warning_for_citations(citations),
         } if visible else None,
     }
 
