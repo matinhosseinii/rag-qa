@@ -1,6 +1,7 @@
 # Local inference deployment
 
-The local deployment uses `ollama/ollama:0.13.5`, CPU only, on `rag-internal`.
+The local deployment uses the image pinned in [compose.yaml](../compose.yaml)
+(`ollama/ollama:0.40.22`), CPU only, on `rag-internal`.
 It publishes no inference port and preserves the existing integration network,
 PostgreSQL volume, and Qdrant volume. API and worker wait for the Ollama server
 health check (`ollama list`, available in the pinned image). Model readiness is
@@ -8,8 +9,8 @@ separate from server liveness; models are never downloaded during startup.
 
 ## Reuse the standalone installation
 
-The inspected VM has container `ollama-local`, volume `ollama_models`, and all
-three selected models. Set `RAG_OLLAMA_MODEL_VOLUME=ollama_models`. Stop the
+If reusing a standalone container named `ollama-local` with volume `ollama_models`,
+inspect its provisioned models and set `RAG_OLLAMA_MODEL_VOLUME=ollama_models`. Stop the
 standalone process before starting Compose Ollama, to avoid two inference
 servers competing for CPU/RAM and writing the same model store:
 
@@ -35,7 +36,7 @@ and no published ports:
 ```bash
 docker compose stop ollama
 docker run -d --name rag-ollama-provision -e OLLAMA_NO_CLOUD=1 \
-  -v ollama_models:/root/.ollama ollama/ollama:0.13.5
+  -v ollama_models:/root/.ollama ollama/ollama:0.40.22
 docker exec rag-ollama-provision ollama pull qwen3-embedding:0.6b
 docker exec rag-ollama-provision ollama pull qwen3:4b-instruct-2507-q4_K_M
 # Optional benchmark baseline:
@@ -202,6 +203,13 @@ cover the QA deadline plus delivery margin. Until coordinated, the BFF can time
 out while a valid direct RAG request is still running.
 
 ## Verification after provisioning
+
+**Known version mismatch:** `rag.verify_local` and `tests/test_deployment.py`
+still require Ollama `0.13.5`, while Compose pins `0.40.22`. The smoke command
+below will reject the configured runtime at its version check. These code/test
+updates are outside documentation cleanup; do not downgrade the deployment or
+interpret that rejection as a model-quality result. `/ready/inference` checks
+model presence only and does not replace inference contract verification.
 
 ```bash
 docker compose build api worker migrate

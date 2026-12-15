@@ -1,6 +1,6 @@
 # MVP Evaluation Results
 
-These results summarize the evaluation of `secure-rag-eval-v1` against the synthetic `mock-kb-persian-v1` fixture on **9 December 2026**, using the current Ollama-based configuration.
+These results summarize the evaluation of `secure-rag-eval-v1` against the synthetic `mock-kb-persian-v1` fixture on **9 December 2026**, using the Ollama-based configuration recorded below. They do not certify later code, model or runtime changes.
 
 ## Retrieval Evaluation
 
@@ -45,7 +45,12 @@ These observations identify potential retrieval limitations but do not establish
 
 The previous QA evaluation, performed on 4 December 2026, stopped after an HTTP 503 response. No answers were completed or reviewed.
 
-A complete QA evaluation using the current Ollama configuration has not yet been performed.
+No complete human-reviewed QA evaluation was recorded for the 9 December configuration.
+
+The 5 December migration checks reported structurally valid live QA that combined
+onboarding activities incorrectly, a Persian probe that repeated its question,
+and an English probe that returned `HTTP_429` but selected `partial`. These were
+diagnostic observations, not a completed quality evaluation.
 
 Consequently, no verified quantitative results are currently available for:
 
@@ -59,6 +64,12 @@ Citation ID validation alone does not establish whether a cited source supports 
 ### Security Evaluation
 
 Security and regression tests were previously reported as passing based on operator verification.
+
+The 5 December migration report recorded 435 passed / 2 skipped with disposable
+PostgreSQL 17 and Qdrant 1.12.6, plus two separately passing real-model tests.
+It also reported successful readiness, isolated backup restores, and blocked
+external TCP access from the inference network. These are historical operator
+reports, not results revalidated against the current checkout.
 
 The evaluation infrastructure includes eight isolated security scenarios covering authorization, permission changes, prompt injection, citation manipulation, and information disclosure.
 

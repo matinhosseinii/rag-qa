@@ -1,7 +1,7 @@
 # Document parsing and chunking
 
-Commit 3 adds parsing and chunking only. It does not ingest, index, embed,
-retrieve, or generate answers.
+The ingestion worker uses these parsers to turn source content into bounded
+chunks with source provenance. This guide covers parser behavior, limits and OCR setup.
 
 ## Architecture
 
@@ -78,7 +78,7 @@ removes Arabic presentation forms but does not fix bidi order. Such blocks carry
 warnings and retain raw text for review; there is deliberately no silent RTL
 repair.
 
-Image-only PDFs are reported as empty because OCR is disabled. Encrypted,
+Image-only PDFs are reported as empty when OCR is disabled (the default). Encrypted,
 malformed, over-limit, and text-empty PDFs fail with typed parser errors whose
 messages do not contain document bodies. Docling remains benchmark-only.
 The current memory isolation uses POSIX `RLIMIT_AS`; unsupported platforms fail
@@ -381,7 +381,7 @@ The Dockerfile never copies model source or weights into an image.
 
 For the default deployment, leave `RAG_PARSING_OCR_ENABLED=false` and
 `RAG_BINA_MODEL_HOST_DIR` unset or empty. Compose then mounts the repository's
-`docker/empty-bina-model/` directory read-only at `/opt/models/bina`. Its `.gitkeep`
+`docker/empty-bina-model/` directory read-only at `/opt/models/bina`. Its `.gitignore`
 preserves the directory in Git; it contains no model assets. Start or rebuild the
 stack using:
 

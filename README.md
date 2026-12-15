@@ -2,27 +2,36 @@
 
 Secure RAG adds permission-aware search and Persian-first chat to the synthetic Mock KB in the sibling `confluence-rag` repository. The browser uses its Mock KB session. The RAG backend indexes Markdown pages and PDF attachments, checks live permissions, and returns answers with claim-level source citations.
 
-- Incremental ingestion with durable checkpoints, signed wake-ups, and periodic reconciliation.
-- Dense, sparse, and hybrid search over Qdrant with PostgreSQL-backed index lifecycle state.
-- Bounded local Ollama generation, evidence revalidation, and abstention when evidence is insufficient.
-- Persistent conversations and internal administrator history with live reauthorization.
-- Seeded multilingual retrieval benchmarks, isolated security scenarios, and human QA review.
+Architectural decisions are maintained in the separate `Docs-RAG ADR.pdf`.
 
-## Handover
+## Setup and guides
+
+Start with [operations](docs/operations.md) and [.env.example](.env.example) for
+the shared Mock KB network, credentials, migrations, startup and index readiness.
+Use [local inference](docs/local-inference.md) for model provisioning and safe
+re-embedding. A host-run development environment requires Python 3.12+ and
+`pip install -e '.[dev]'`, with reachable PostgreSQL and Qdrant services.
 
 | Guide | Contents |
 | --- | --- |
-| [Architecture](docs/architecture.md) | Components, trust boundaries, and request flows |
+| [Implementation overview](docs/architecture.md) | Components, trust boundaries, and request flows |
 | [Security](docs/security.md) | Authentication, authorization, provider exposure, and residual risks |
-| [Evaluation results](docs/evaluation-results.md) | Full sparse baseline, five-case dense and hybrid sample, and QA status |
-| [Migration report](docs/ollama-migration-report.md) | Commits, verification, deployed index, backups, and remaining coordination |
+| [Evaluation](docs/evaluation.md) / [saved results](docs/evaluation-results.md) | Synthetic retrieval, security checks, human QA review, and OCR pilot findings |
 | [Local inference](docs/local-inference.md) | Ollama provisioning, offline checks, CPU limits, and safe re-embedding |
 | [Operations](docs/operations.md) | Configuration, Compose startup, migrations, readiness, and recovery |
 | [Mentor demo](docs/demo.md) | A 10–15 minute session and provider-outage fallback |
 
-## Development references
+## Studying the code
 
-Start with the [operations guide](docs/operations.md) and each repository's `.env.example`. For a host-run setup, use Python 3.12+, install the development extras with `pip install -e '.[dev]'`, and point the database and Qdrant settings at reachable services. The Qdrant baseline is server 1.12.6 and Python client 1.12.1. The default models are `qwen3-embedding:0.6b` (1024 dimensions) and `qwen3:4b-instruct-2507-q4_K_M`. OpenRouter credentials are unnecessary for local inference. Follow the [local migration runbook](docs/local-inference.md) to change embedding identities. An existing dense index with an unchanged identity requires the [hybrid migration procedure](docs/hybrid-index-migration.md).
+- Ingestion: [worker](src/rag/worker.py) → [ingestion](src/rag/ingestion.py) → [parsing and chunking](docs/parsing-and-chunking.md) → [index lifecycle](src/rag/index_repository.py).
+- QA: [API](src/rag/api/qa.py) → [authorized retrieval](src/rag/retrieval.py) → [evidence selection](src/rag/qa.py) → [grounded generation](src/rag/grounded_generation.py).
+- Contracts: [search](docs/retrieval-search.md), [QA](docs/grounded-generation.md), [conversations](docs/conversations.md), and [webhooks](docs/synchronization.md).
 
-See the [search API](docs/retrieval-search.md), [grounded QA](docs/grounded-generation.md), [conversation API](docs/conversations.md), and [evaluation runner](docs/evaluation.md) for request examples and verification. The [manual evaluation workflow](docs/manual-evaluation.md) covers offline planning, configuration snapshots, and saved-run comparisons. PyMuPDF is the runtime PDF parser. The [separate parser benchmark](benchmarks/pdf_parsers/README.md) documents optional Docling dependencies.
+For optional evaluation tools, see [manual comparisons](docs/manual-evaluation.md),
+[fixed-context generation](benchmarks/generation_evaluation/README.md),
+[OCR retrieval](benchmarks/ocr_retrieval/README.md), and
+[independent MIRACL retrieval](benchmarks/miracl_fa/README.md).
+The [parser comparison](benchmarks/pdf_parsers/README.md) has separate optional dependencies.
+Original requirements remain in [RAG_SPEC.md](RAG_SPEC.md) pending ADR comparison;
+use the linked API guides for current behavior.
 

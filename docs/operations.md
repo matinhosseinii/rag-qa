@@ -25,7 +25,7 @@ Keep tokens and keys out of browser configuration, shell history, screenshots, a
    docker compose up -d --build
    ```
 
-   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant and Ollama to be healthy. Model provisioning is separate from server health. Optional CPU-only Bina OCR stays disabled with `RAG_PARSING_OCR_ENABLED=false`; the default read-only mount uses `docker/empty-bina-model/`, preserved by `.gitkeep`, and requires no model assets. To enable it, set that flag to lowercase `true`, set `RAG_PARSING_OCR_PROVIDER=bina`, and provide an existing absolute `RAG_BINA_MODEL_HOST_DIR` outside the repository in `.env`, then use the same startup command. Only the Worker build installs OCR extras; its model mount is read-only. See [OCR deployment and limitations](parsing-and-chunking.md#manual-setup-and-verification-not-executed) for the empty-directory fallback, required assets, and CPU sizing. Enabling OCR with only the empty fallback fails explicitly on an eligible page. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
+   RAG Compose applies `alembic upgrade head` in the one-shot `migrate` service after PostgreSQL is healthy. API and worker startup require that migration to succeed and Qdrant and Ollama to be healthy. Model provisioning is separate from server health. Optional CPU-only Bina OCR stays disabled with `RAG_PARSING_OCR_ENABLED=false`; the default read-only mount uses `docker/empty-bina-model/`, preserved by `.gitignore`, and requires no model assets. To enable it, set that flag to lowercase `true`, set `RAG_PARSING_OCR_PROVIDER=bina`, and provide an existing absolute `RAG_BINA_MODEL_HOST_DIR` outside the repository in `.env`, then use the same startup command. Only the Worker build installs OCR extras; its model mount is read-only. See [OCR deployment and limitations](parsing-and-chunking.md#manual-setup-and-verification-not-executed) for the empty-directory fallback, required assets, and CPU sizing. Enabling OCR with only the empty fallback fails explicitly on an eligible page. The current RAG head is `20261204_0006`. For a non-Compose deployment, apply the same Alembic migration before starting `rag-api` and `rag-worker`.
 3. Check both stacks from the host, substituting any configured ports.
 
    ```bash
@@ -89,5 +89,13 @@ or local server failure is a dependency failure, never an insufficient-evidence
 answer. Sparse search can test retrieval without model inference. See the
 [CPU and timeout guidance](local-inference.md) before changing deadlines.
 ## Backup and recovery
+
+The 5 December 2026 cutover recorded a PostgreSQL dump, Qdrant snapshot, and
+previous environment under the ignored `.local-backups/ollama-20261205/` directory.
+The dump and snapshot were reported restored into scratch stores at that time;
+this does not verify their current availability or suitability. Keep previous
+collections and protected backups until verification and the chosen retention
+period are complete. Do not repeat initial migration on an already migrated index;
+inspect its route and use the appropriate recovery procedure.
 
 Use the [hybrid migration recovery procedure](hybrid-index-migration.md#recovery) for routing and Qdrant recovery, the [ingestion runbook](initial-ingestion.md#run-and-recover) for resuming replay, and the persistence and private storage sections of `confluence-rag/docs/deployment.md` for Mock KB PostgreSQL and MinIO. Protect and verify restorable backups of both databases, Qdrant, and attachment storage. Rehearse restores in isolation and confirm matching content, routing, and checkpoints before reopening search. Preserve named volumes during restarts and use the documented checkpoint recovery path. See [conversation retention](conversations.md#concurrency-and-retention) for conversation and backup retention responsibilities.

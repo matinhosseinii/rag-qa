@@ -2,7 +2,7 @@
 
 ## Local embeddings
 
-The default provider is Ollama 0.13.5 with `qwen3-embedding:0.6b`, 1024 dimensions,
+The default provider is Ollama with `qwen3-embedding:0.6b`, 1024 dimensions,
 and batches of 2. Use [local provisioning and re-embedding](local-inference.md)
 for standalone-volume reuse and switching an existing index. No external API
 credential is needed. Native `/api/embed` returns an ordered `embeddings` list;
@@ -65,7 +65,8 @@ Inspect `indexed_documents`, `index_generations`, `ingestion_bootstraps`, and
 `change_feed_failures` in PostgreSQL. Safe failure codes deliberately contain no
 source body, API key, request, response, or raw exception detail. Compare each
 active generation's expected chunk identities with the exact Qdrant points in
-`rag_chunks_<full-fingerprint>`.
+the collection selected by `collection_route`; do not assume the legacy dense
+collection name. See [routing and recovery](hybrid-index-migration.md).
 
 Embedding diagnostics use the following stable, non-sensitive failure codes:
 
@@ -100,5 +101,6 @@ Restarting with changed settings alone does not migrate PostgreSQL routing.
 ## Limitations
 
 Retrieval quality and abstention need a human-reviewed Persian evaluation. Model
-artifacts must be provisioned before normal offline operation. PDF OCR remains
-disabled. Continuous synchronization is described in [synchronization](synchronization.md).
+artifacts must be provisioned before normal offline operation. PDF OCR is
+disabled by default; see [optional OCR setup](parsing-and-chunking.md#manual-setup-and-verification-not-executed).
+Continuous synchronization is described in [synchronization](synchronization.md).

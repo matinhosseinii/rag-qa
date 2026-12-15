@@ -1,12 +1,9 @@
 # Manual RAG evaluation and configuration experiments
 
-This guide describes operator-run experiments. The implementation was verified
-with automated tests; no manual evaluation, configuration tuning, inference
-sweep, deployment change, or reindexing was performed for this work.
-
-The existing runner, gold dataset, permission preflight, human worksheet, and
-security tier remain the foundation. See [evaluation](evaluation.md) for the
-rubric and existing security workflow. No duplicate runner or dataset was added.
+Use this workflow to plan an experiment, capture allowlisted configuration,
+review answers and compare saved runs. See [evaluation](evaluation.md) for the
+dataset, metric definitions and security workflow. The tools do not apply
+configuration or launch inference sweeps automatically.
 
 ## Plan one experiment offline
 

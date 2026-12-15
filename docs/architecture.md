@@ -1,5 +1,9 @@
 # Secure RAG architecture
 
+Architectural decisions are maintained in the separate `Docs-RAG ADR.pdf`.
+This implementation overview is retained pending comparison with that document,
+which is not available in this checkout.
+
 The MVP spans this repository and the sibling `confluence-rag` checkout. Mock KB owns users, roles, permissions, source content, and the browser session. Secure RAG owns indexing, retrieval, generation, and conversation storage.
 
 ```mermaid
@@ -24,7 +28,7 @@ flowchart LR
         Worker --- PG
         Worker --- Q
     end
-    Provider["Local Ollama 0.13.5 / CPU"]
+    Provider["Local Ollama / CPU"]
     Browser --> Frontend
     Backend -->|"Short-lived user JWT / chat"| API
     Backend -->|"Signed wake-up"| API

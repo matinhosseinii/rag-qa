@@ -6,7 +6,7 @@ Production zero-downtime migration would require a separate deployment design.
 
 ## Preparation and cutover
 
-Use an existing, completed Commit 5 bootstrap and dense collection. Back up
+Use an existing, completed ingestion bootstrap and legacy dense collection. Back up
 PostgreSQL and the legacy Qdrant collection, verify that the backups are
 restorable, and budget disk for both collections and their indexes. Keep the
 same Qdrant collection base and dense embedding settings. Deploy the new API

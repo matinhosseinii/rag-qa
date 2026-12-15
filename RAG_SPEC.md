@@ -1,10 +1,16 @@
 # Secure Confluence RAG — Phase 2 Technical Specification
 
-> Provider amendment (2026-12-05): the local Ollama migration supersedes the
-> original OpenRouter selection. See [local inference](docs/local-inference.md)
-> for the selected models, actual statements-based output contract, and deployment.
+> Historical requirements reference, retained pending comparison with the separate
+> authoritative `Docs-RAG ADR.pdf`, which is not available in this checkout.
+> The original proposals below are not a description of the current implementation.
+> Local Ollama, PyMuPDF and optional Bina OCR supersede the original provider/parser
+> proposals and OCR exclusions. Use the [parsing guide](docs/parsing-and-chunking.md),
+> [QA contract](docs/grounded-generation.md), [search contract](docs/retrieval-search.md),
+> [conversation contract](docs/conversations.md), and [local inference runbook](docs/local-inference.md)
+> for implemented behavior, schemas, limits and deployment. Earlier pending choices
+> and the illustrative output schema below must not override those contracts.
 
-**Status:** Approved design baseline (Sections 1–10); unresolved implementation choices explicitly marked pending.  
+**Status:** Historical requirements; architectural decisions belong to the ADR.
 **Scope:** Persian-first, security-focused RAG MVP over the independently deployed Mock Knowledge Base (Mock KB). Prioritize authorization, retrieval quality, grounded answers, and reliability over synchronization latency and UI polish.
 
 ## 1. Scope and architecture
@@ -157,4 +163,5 @@ class LLMAnswer(BaseModel):
 
 **Deferred:** OCR/scanned PDFs, advanced prompt-injection classifiers, agent/tool workflows, advanced memory and chat reopening, streaming, Redis/Kafka/Celery/Kubernetes, and production-scale optimization.
 
-**Implementation principle:** Treat this document as the approved baseline; record deviations and unresolved technical details rather than silently changing the design. Next deliverable: a meaningful, testable, commit-based `RAG_IMPLEMENTATION_PLAN.md` without day-based scheduling.
+Before retiring this reference, compare its requirements against the ADR and the
+current guides, especially frontend scope, deferred features and evaluation targets.
