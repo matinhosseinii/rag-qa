@@ -8,6 +8,7 @@ import os
 import select
 import struct
 import signal
+import sys
 import time
 from multiprocessing.connection import Connection
 from typing import Any
@@ -550,6 +551,15 @@ def _pdf_worker(
     try:
         signal.signal(signal.SIGTERM, _cancel_worker)
         os.environ.clear()
+        # Console-script spawn has already imported rag.worker in this isolated
+        # child. Do not replay that application entry point in the nested OCR
+        # interpreter after credentials have been cleared. Targets/providers are
+        # imported by their own modules; ordinary standalone parser probes keep
+        # their main module for pickle compatibility.
+        if "rag.worker" in sys.modules:
+            main = sys.modules["__main__"]
+            main.__dict__.pop("__file__", None)
+            main.__spec__ = None
         settings = ParsingSettings.model_validate(settings_data)
         _apply_memory_limit(settings.pdf_memory_limit_bytes, ceiling_bytes=(
             max(settings.pdf_memory_limit_bytes, settings.ocr_memory_limit_bytes)

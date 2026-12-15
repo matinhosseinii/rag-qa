@@ -138,3 +138,47 @@ def test_lazy_retrieval_helpers_preserve_production_ranking_and_metrics():
         result = runner.document_metrics(['doc-1'], chunks)
         original = score_retrieval(['doc-1'], result['documents'], top_k=5)
         assert result['metrics'] == {key: original[key] for key in ('recall', 'mrr', 'precision')}
+
+
+def test_installed_worker_entrypoint_nested_ocr(tmp_path):
+    # Top-level application imports must work in the first spawn, but must never
+    # be repeated in the environment-cleared nested spawn.
+    (tmp_path / 'provider_probe.py').write_text('''
+import os
+import sys
+class ProbeOCR:
+    def extract(self, image, **kwargs):
+        assert not any(k.startswith('RAG_') for k in os.environ)
+        assert 'APP_SECRET_SENTINEL' not in os.environ
+        assert 'rag.db' not in sys.modules
+        return 'Synthetic OCR text long enough for a usable document.'
+''')
+    script = tmp_path / 'rag-worker'
+    script.write_text('''
+from rag.worker import main
+if __name__ == '__main__':
+    import multiprocessing
+    import pymupdf
+    from uuid import uuid4
+    from rag.parsing import PyMuPDFParser
+    from rag.parsing.config import ParsingSettings
+    from provider_probe import ProbeOCR
+    doc = pymupdf.open()
+    doc.new_page()
+    content = doc.tobytes()
+    settings = ParsingSettings(ocr_enabled=True, ocr_provider='bina',
+        pdf_timeout_seconds=30, ocr_timeout_seconds=15,
+        pdf_memory_limit_bytes=2147483648, ocr_memory_limit_bytes=2147483648)
+    result = PyMuPDFParser(settings, ocr_provider=ProbeOCR()).parse(uuid4(), content)
+    assert result.pages[0].selected_source == 'ocr'
+    assert not multiprocessing.active_children()
+    print('worker-spawn-safe')
+''')
+    from conftest import TEST_SETTINGS
+    env = clean_environment()
+    env.update(TEST_SETTINGS)
+    env['APP_SECRET_SENTINEL'] = 'synthetic-secret'
+    result = subprocess.run([sys.executable, str(script)], cwd=tmp_path, env=env,
+                            capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert 'worker-spawn-safe' in result.stdout
