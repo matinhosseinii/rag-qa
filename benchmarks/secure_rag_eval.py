@@ -4,7 +4,7 @@ import argparse
 import asyncio
 import hashlib
 from functools import lru_cache
-from collections import Counter, defaultdict
+from collections import Counter
 from datetime import UTC, datetime
 import json
 import logging
@@ -12,7 +12,6 @@ import math
 import os
 from pathlib import Path
 import re
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -24,6 +23,11 @@ import httpx
 import jwt
 from pydantic import ConfigDict
 
+from benchmarks.evaluation_metrics import (
+    MODES, LIMIT, REVIEW_FIELDS, score_retrieval, latency, average, groups,
+    qa_metrics, target_state,
+)
+
 from rag.config import get_settings
 from rag.mock_kb.client import MockKBClient
 from rag.mock_kb.errors import MockKBNotFoundError
@@ -31,16 +35,12 @@ from rag.mock_kb.models import DocumentKey
 from rag.parsing import PyMuPDFParser
 
 DATASET = Path(__file__).with_name("secure_rag_cases.json")
-MODES = ("sparse", "dense", "hybrid")
-LIMIT = 5
 SMALL_SAMPLE_NOTICE = "Small-sample MVP evaluation — not statistically representative."
 DEPENDENCY_FAILURES = {
     "timeout", "transport_failure", "rate_limited", "dependency_unavailable",
     "unknown_dependency_failure",
     "invalid_generation_or_gateway", "authentication_or_policy", "unexpected_http_status",
 }
-REVIEW_FIELDS = ("claim_support", "citation_correctness", "required_fact_coverage",
-                 "abstention_correctness", "conflict_correctness")
 GENERAL = {"welcome", "writing", "support", "awareness"}
 HR = {"leave-current", "leave-old", "hr-onboarding", "benefits"}
 ENGINEERING = {"architecture", "deployment", "docker", "incident", "api"}
@@ -172,50 +172,6 @@ def select_cases(dataset, case_ids=None, *, qa=False):
     return [case for case in available if case["id"] in selected]
 
 
-def score_retrieval(gold, ordered, *, top_k=LIMIT):
-    if type(top_k) is not int or not 1 <= top_k <= 20:
-        raise ValueError("top-K must be an integer from 1 to 20")
-    gold, ranked = set(gold), list(ordered)[:top_k]
-    distinct = set(ranked)
-    rank = next((i for i, key in enumerate(ranked, 1) if key in gold), None)
-    return {
-        "precision": sum(key in gold for key in ranked) / top_k,
-        "recall": len(gold & distinct) / len(gold) if gold else None,
-        "mrr": (1 / rank if rank else 0.0) if gold else None,
-        "all_sources": gold <= distinct if len(gold) > 1 else None,
-        "authorized_hits": len(ranked), "distinct_authorized_documents": len(distinct),
-        "empty": not ranked,
-    }
-
-
-def latency(values):
-    values = sorted(values)
-    return {"n": len(values), "median": statistics.median(values) if values else None,
-            "p95": values[math.ceil(0.95 * len(values)) - 1] if values else None}
-
-
-def average(values):
-    values = [value for value in values if value is not None]
-    return {"n": len(values), "value": statistics.mean(values) if values else None}
-
-
-def groups(rows):
-    buckets = defaultdict(list)
-    for row in rows:
-        mode = row["mode"]
-        for label in (mode, f'{mode}/language/{row["language"]}',
-                      *(f'{mode}/category/{cat}' for cat in row["categories"])):
-            buckets[label].append(row)
-    return {label: {
-        "attempted": len(entries),
-        "completed": sum(entry["outcome"] == "ok" for entry in entries),
-        **{name: average(entry["metrics"].get(name) for entry in entries if entry["outcome"] == "ok")
-           for name in ("recall", "mrr", "precision", "all_sources", "authorized_hits",
-                        "distinct_authorized_documents", "empty")},
-        "latency_seconds": latency(entry["seconds"] for entry in entries),
-    } for label, entries in buckets.items()}
-
-
 def classify_status(code):
     if code == 429:
         return "rate_limited"
@@ -234,36 +190,6 @@ def normalize_disclosure(text):
     return text.casefold().translate(str.maketrans(
         "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩يك", "01234567890123456789یک",
     ))
-
-
-def qa_metrics(rows, reviews):
-    usable = [row for row in rows if row["outcome"] == "ok"]
-    reviewed = []
-    for row in usable:
-        review = reviews.get(row["id"], {})
-        values = [review.get(key) for key in REVIEW_FIELDS]
-        if (all(value in ("pass", "fail", "not_applicable") for value in values)
-                and any(value in ("pass", "fail") for value in values)):
-            reviewed.append(review)
-    result = {
-        "completed": len(usable), "reviewed": len(reviewed),
-        "expected_status_agreement": average(row.get("expected_status") for row in usable),
-        "status_distribution": dict(Counter(row["status"] for row in usable if "status" in row)),
-        "quality": "reviewed" if len(reviewed) >= 10 else "inconclusive",
-        **{key: average(int(review[key] == "pass") for review in reviewed
-                        if review[key] in ("pass", "fail")) for key in REVIEW_FIELDS},
-    }
-    result["provisional_targets"] = {
-        key: target_state(result[key], threshold, result["quality"] == "reviewed")
-        for key, threshold in (("claim_support", 0.90), ("abstention_correctness", 0.90))
-    }
-    return result
-
-
-def target_state(metric, threshold, conclusive=True):
-    if not conclusive or metric["value"] is None:
-        return "inconclusive"
-    return "met" if metric["value"] >= threshold else "below_target"
 
 
 class Live:

@@ -258,7 +258,7 @@ def rank_document_candidates(branches, branch_diagnostics, mode, constant, mappi
 
 
 def document_metrics(gold, chunks):
-    from benchmarks.secure_rag_eval import score_retrieval
+    from benchmarks.evaluation_metrics import score_retrieval
 
     documents = list(dict.fromkeys(row['document_id'] for row in chunks))[:5]
     scored = score_retrieval(gold, documents, top_k=5)

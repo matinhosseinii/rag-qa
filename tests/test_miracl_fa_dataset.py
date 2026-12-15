@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from benchmarks.miracl_fa import data, index, subset
-from test_miracl_fa_benchmark import FakeProvider, persistent, sources
+from miracl_support import FakeProvider, persistent, sources
 
 
 def test_frozen_active_dataset_integrity():

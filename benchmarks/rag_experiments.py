@@ -99,7 +99,8 @@ def load_snapshot(path):
 
 
 def compile_review(original, worksheet, dataset_version, dataset_sha256=None):
-    from benchmarks.secure_rag_eval import REVIEW_FIELDS, qa_metrics
+    # Keep metric imports local: snapshot also runs from stdin without benchmarks installed.
+    from benchmarks.evaluation_metrics import REVIEW_FIELDS, qa_metrics
     if (original.get("mode") != "qa" or original.get("run_id") != worksheet.get("run_id")
             or not original.get("run_id") or original.get("dataset_version") != dataset_version
             or worksheet.get("dataset_version", dataset_version) != dataset_version
@@ -139,7 +140,7 @@ def compile_review(original, worksheet, dataset_version, dataset_sha256=None):
 
 
 def _report_rows(report):
-    from benchmarks.secure_rag_eval import MODES
+    from benchmarks.evaluation_metrics import MODES
     kind = report.get("mode")
     if kind not in {"retrieval", "qa", "qa_review"}:
         raise ValueError("Only retrieval and QA reports can be compared")
@@ -194,7 +195,7 @@ def _deltas(baseline, candidate):
 
 
 def compare_reports(baseline, candidate):
-    from benchmarks.secure_rag_eval import REVIEW_FIELDS, groups, latency, qa_metrics
+    from benchmarks.evaluation_metrics import REVIEW_FIELDS, groups, latency, qa_metrics
     a_kind, a_ids, a_modes, a_rows = _report_rows(baseline)
     b_kind, b_ids, b_modes, b_rows = _report_rows(candidate)
     if ((a_kind == "retrieval") != (b_kind == "retrieval") or set(a_ids) != set(b_ids)

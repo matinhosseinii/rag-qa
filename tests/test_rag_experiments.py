@@ -112,6 +112,59 @@ def test_dry_run_subprocess_needs_no_secrets_settings_or_services(tmp_path):
     assert not (tmp_path / "benchmarks").exists()
 
 
+def test_offline_review_and_comparison_do_not_import_live_evaluator(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    retrieval, qa = report(), report(qa=True)
+    worksheet = {"run_id": qa["run_id"], "cases": [
+        {"id": row["id"], "review": dict.fromkeys(evaluation.REVIEW_FIELDS, "pass")}
+        for row in qa["cases"]
+    ]}
+    code = '''
+import importlib.abc
+import json
+import sys
+class DenyLiveEvaluator(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname in {'benchmarks.secure_rag_eval', 'rag.db', 'rag.mock_kb.client'}:
+            raise AssertionError('Offline operation imported ' + fullname)
+sys.meta_path.insert(0, DenyLiveEvaluator())
+from benchmarks.rag_experiments import compare_reports, compile_review
+retrieval, qa, worksheet = json.load(sys.stdin)
+print(json.dumps([compare_reports(retrieval, retrieval), compare_reports(qa, qa),
+                  compile_review(qa, worksheet, qa['dataset_version'], qa['dataset_sha256'])]))
+'''
+    env = {key: value for key, value in os.environ.items() if not key.startswith("RAG_")}
+    env["PYTHONPATH"] = os.pathsep.join((str(root / "src"), str(root)))
+    result = subprocess.run([sys.executable, "-B", "-c", code], cwd=tmp_path, env=env,
+        input=json.dumps([retrieval, qa, worksheet]), text=True, capture_output=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == [
+        experiments.compare_reports(retrieval, retrieval), experiments.compare_reports(qa, qa),
+        experiments.compile_review(qa, worksheet, qa["dataset_version"], qa["dataset_sha256"]),
+    ]
+
+
+def test_snapshot_from_stdin_needs_no_benchmark_package(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    guard = '''
+import importlib.abc
+import sys
+class DenyBenchmarks(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'benchmarks' or fullname.startswith('benchmarks.'):
+            raise AssertionError('Standalone snapshot imported ' + fullname)
+sys.meta_path.insert(0, DenyBenchmarks())
+'''
+    env = dict(os.environ, PYTHONPATH=str(root / "src"))
+    result = subprocess.run([sys.executable, "-B", "-", "snapshot"], cwd=tmp_path, env=env,
+        input=guard + (root / "benchmarks/rag_experiments.py").read_text(),
+        text=True, capture_output=True, timeout=15)
+    assert result.returncode == 0, result.stderr
+    snapshot = experiments.Snapshot.model_validate_json(result.stdout)
+    assert set(snapshot.settings) == set(experiments.SNAPSHOT_FIELDS)
+    assert snapshot.origin == "settings_process"
+
+
 @pytest.mark.anyio
 async def test_native_request_top_k_is_sent_scored_and_bounded(monkeypatch):
     dataset = evaluation.load_dataset()

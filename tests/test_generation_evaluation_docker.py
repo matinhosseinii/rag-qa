@@ -128,3 +128,25 @@ def test_noninternal_network_is_rejected(monkeypatch):
     monkeypatch.setattr(docker_run.subprocess, 'run', call)
     with pytest.raises(ValueError):
         docker_run.require_internal_network(docker_run.NETWORK)
+
+
+def test_generation_launcher_import_does_not_require_ocr_tooling(tmp_path):
+    import os
+    from pathlib import Path
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    code = '''
+import importlib.abc
+import sys
+class DenyOCR(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == 'benchmarks.ocr_retrieval' or fullname.startswith('benchmarks.ocr_retrieval.'):
+            raise AssertionError('Generation launcher imported ' + fullname)
+sys.meta_path.insert(0, DenyOCR())
+from benchmarks.generation_evaluation.docker_run import require_internal_network
+assert callable(require_internal_network)
+'''
+    result = subprocess.run([sys.executable, "-B", "-c", code], cwd=tmp_path,
+        env=dict(os.environ, PYTHONPATH=str(root)), text=True, capture_output=True, timeout=15)
+    assert result.returncode == 0, result.stderr

@@ -11,7 +11,7 @@ import re
 import shlex
 import subprocess
 
-from benchmarks.ocr_retrieval.docker_run import require_internal_network
+from benchmarks.docker_support import require_internal_network
 
 ROOT = Path(__file__).resolve().parents[2]
 NETWORK = 'rag-qa_rag-internal'

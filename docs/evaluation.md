@@ -20,6 +20,11 @@ documents, collections, or checkpoints.
 
 ## Manual experiments
 
+Code map: `secure_rag_eval.py` owns live evaluation and security orchestration;
+`rag_experiments.py` owns snapshots, worksheet compilation and saved comparisons.
+Both use the pure definitions in `benchmarks/evaluation_metrics.py`. The OCR
+retrieval pilot reuses its scoring helper without importing the live evaluator.
+
 See [manual evaluation and configuration experiments](manual-evaluation.md) for
 request planning, configurable top-K/QA retrieval mode, sanitized configuration
 snapshots, stricter worksheet compilation, and offline paired comparisons. These

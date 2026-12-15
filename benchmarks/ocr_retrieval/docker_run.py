@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 from pathlib import Path
 import shlex
 import subprocess
+
+from benchmarks.docker_support import require_internal_network
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ('microscopy.py', 'bina_rtl.py', 'vocab.json', 'reader.onnx', 'det_main.onnx', 'det_print.onnx')
@@ -81,14 +82,6 @@ def docker_command(root, model_dir, image, network, memory_gib=6, cpus=2, thread
         command += ['--env', f'{key}={value}']
     command += [image, '-m', 'benchmarks.ocr_retrieval.runner', '--allow-create-collections']
     return command
-
-
-def require_internal_network(network):
-    result = subprocess.run(['docker', 'network', 'inspect', network], check=True, capture_output=True, text=True)
-    records = json.loads(result.stdout)
-    if (len(records) != 1 or records[0].get('Internal') is not True
-            or (records[0].get('Labels') or {}).get('com.docker.compose.network') != 'rag-internal'):
-        raise ValueError('Expected the existing internal Compose rag-internal network')
 
 
 def main():
