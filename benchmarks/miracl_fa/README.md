@@ -15,8 +15,9 @@ Dense, Sparse and Hybrid (RRF) search share one persistent dual-vector index.
 Metrics remain Recall@1/5/10, MRR@10 and nDCG@10. The candidate limit is 100 per
 branch; RRF constant is 60. Passage IDs break returned-score ties. Each mode has
 one warmup query; reported latency excludes validation, scoring and output I/O.
-This reduced candidate pool is experimental; see [historical provenance and old
-resource cleanup](HISTORY.md) before comparing with older scores.
+This reduced candidate pool is experimental; see the [dataset manifest](../datasets/miracl_fa_100_1000/manifest.json)
+for historical derivation and the [report's methodology and scope](REPORT.md#methodology-and-scope)
+before comparing with older scores.
 
 ## 1. Validate offline
 
@@ -180,6 +181,5 @@ results:
 miracl_compose down
 ```
 
-Do not add `--volumes` for routine shutdown. Old-resource retirement commands are
-listed separately in [HISTORY.md](HISTORY.md); none target active benchmark or
-production resources or remove Ollama models.
+Do not add `--volumes` for routine shutdown. Keep active benchmark and production
+resources and Ollama models intact.

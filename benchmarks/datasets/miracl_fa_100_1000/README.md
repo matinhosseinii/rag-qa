@@ -12,4 +12,4 @@ unjudged; lexical hard candidates may actually be relevant.
 **Reduced-corpus experimental scores, not official MIRACL scores.** Scores are
 not directly comparable to the 5,000-passage subset or full-corpus MIRACL.
 
-See [exact validation and isolated execution commands](../../miracl_fa/README.md#lightweight-100-query--1000-passage-benchmark).
+See [exact validation and isolated execution commands](../../miracl_fa/README.md#1-validate-offline).
