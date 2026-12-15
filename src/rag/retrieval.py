@@ -26,7 +26,7 @@ from rag.mock_kb.models import DocumentKey, DocumentType
 from rag.qdrant import create_qdrant_client, deterministic_point_id, valid_dense, validate_schema
 
 Mode = Literal["dense", "sparse", "hybrid"]
-from rag.evidence_types import ChunkId, ExtractionSources, _extraction_sources
+from rag.evidence_types import ChunkId, ExtractionSources
 
 
 class SearchRequest(BaseModel):

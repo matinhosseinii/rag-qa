@@ -256,9 +256,6 @@ class IndexRepository:
                 document.failure_code = None
         self.session.commit()
 
-    def resumable_documents(self) -> list[IndexedDocument]:
-        return list(self.session.scalars(select(IndexedDocument).where(IndexedDocument.state.in_([DocumentState.UPDATING, DocumentState.FAILED]))))
-
     def get_or_create_bootstrap(self, checkpoint: int) -> IngestionBootstrap:
         self._lock(0x524147424F4F54)
         bootstrap = self.session.scalar(select(IngestionBootstrap).order_by(IngestionBootstrap.created_at.desc()).limit(1).with_for_update())

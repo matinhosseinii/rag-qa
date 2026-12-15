@@ -1,31 +1,22 @@
 """Single-turn grounded QA orchestration."""
 
 import asyncio
-import logging
-import math
-import re
 from dataclasses import replace
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
-from typing import Literal
 from uuid import UUID
-
-from pydantic import BaseModel, computed_field
 
 from rag.config import Settings
 from rag.generation import (
-    AnswerStatus, GenerationRateLimited, InvalidModelOutput, ModelAnswer, create_generation_provider,
+    create_generation_provider,
     prompt_token_bound, require_context_fit, GenerationUnavailable,
 )
-from rag.mock_kb.models import DocumentType
 from rag.retrieval import (
-    AuthorizedEvidence, ChunkId, ExtractionSources, SearchRequest, retrieve_evidence, revalidate_evidence,
+    AuthorizedEvidence, SearchRequest, retrieve_evidence, revalidate_evidence,
 )
 
-logger = logging.getLogger(__name__)
+# Keep shared response types and OCR helpers available to existing QA consumers.
 from rag.grounded_generation import (
     Citation, QAResponse, OCR_WARNING, ocr_warning_for_citations,
-    _persian, _abstain, render_answer, _retry_delay, generate_validated,
+    _abstain, render_answer, _retry_delay, generate_validated,
 )
 
 
@@ -52,8 +43,6 @@ def select_evidence(settings: Settings, evidence: AuthorizedEvidence, query: str
         if len(selected) == settings.generation_max_context_chunks:
             break
     return replace(evidence, chunks=tuple(selected))
-
-
 
 
 async def ask(settings: Settings, request: SearchRequest, user_id: UUID, deadline: float) -> QAResponse:

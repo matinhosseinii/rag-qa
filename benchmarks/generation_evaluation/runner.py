@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 from pydantic import BaseModel
 
-from benchmarks.generation_evaluation.dataset import CASE_IDS, DATASET, DatasetError, load_dataset
+from benchmarks.generation_evaluation.dataset import CASE_IDS, DatasetError, load_dataset
 from rag.generation import (
     SYSTEM_PROMPT, ModelAnswer, InvalidModelOutput, GenerationUnavailable,
     GenerationRateLimited, create_generation_provider, require_context_fit,

@@ -1,5 +1,3 @@
-from collections.abc import Iterator
-
 from sqlalchemy import Connection, Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -33,9 +31,4 @@ def create_session_factory(bind: Engine | Connection) -> sessionmaker[Session]:
 
 engine = create_database_engine()
 SessionLocal = create_session_factory(engine)
-
-
-def get_db_session() -> Iterator[Session]:
-    with SessionLocal() as session:
-        yield session
 

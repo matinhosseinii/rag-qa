@@ -7,7 +7,6 @@ from collections import Counter
 from datetime import UTC, datetime
 import json
 import math
-import os
 from pathlib import Path
 import re
 import subprocess
