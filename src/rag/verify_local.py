@@ -8,6 +8,8 @@ from rag.config import Settings, get_settings
 from rag.embedding import create_embedding_provider
 from rag.generation import create_generation_provider
 
+EXPECTED_OLLAMA_VERSION = "0.40.22"
+
 
 async def verify(settings: Settings) -> dict:
     if settings.embedding_provider != "ollama" or settings.generation_provider != "ollama":
@@ -16,8 +18,9 @@ async def verify(settings: Settings) -> dict:
                                  follow_redirects=False, trust_env=False) as client:
         version = await client.get("/api/version")
         version.raise_for_status()
-        if version.json()["version"] != "0.13.5":
-            raise ValueError("Expected pinned Ollama 0.13.5 runtime")
+        runtime_version = version.json()["version"]
+        if runtime_version != EXPECTED_OLLAMA_VERSION:
+            raise ValueError(f"Expected pinned Ollama {EXPECTED_OLLAMA_VERSION} runtime")
         tags = await client.get("/api/tags")
         tags.raise_for_status()
         artifacts = {item["name"]: item["digest"] for item in tags.json()["models"]}
@@ -40,7 +43,7 @@ async def verify(settings: Settings) -> dict:
         raise ValueError("Model omitted required claims")
     grounding_probe = (output.status in {"answered", "partial"} and
                        "HTTP_429" in " ".join(statement.text for statement in output.statements))
-    return {"status": "ok", "runtime": "0.13.5", "dimensions": len(query),
+    return {"status": "ok", "runtime": runtime_version, "dimensions": len(query),
             "embedding_fingerprint": embeddings.identity.fingerprint,
             "models": {name: artifacts[name] for name in (settings.embedding_model, settings.generation_model)},
             "answer_status": output.status, "grounding_probe": grounding_probe}

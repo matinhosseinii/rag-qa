@@ -135,9 +135,10 @@ normalization policy. Input normalization remains in the existing parser; no new
 Persian or English text transformations are introduced. Record artifact digests:
 mutable model tags alone do not protect against replacing local model files.
 
-The [pinned 0.13.5 API types](https://github.com/ollama/ollama/blob/v0.13.5/api/types.go)
+The original migration inspected the [Ollama 0.13.5 API types](https://github.com/ollama/ollama/blob/v0.13.5/api/types.go)
 and [server implementation](https://github.com/ollama/ollama/blob/v0.13.5/server/routes.go)
-were inspected for native embed/chat contracts. Inference uses `/api/embed` and
+for native embed/chat contracts. These links record that historical inspection,
+not the current deployment version. Inference uses `/api/embed` and
 `/api/chat`, with `think:false` accepted by the selected model/runtime. Requests
 disable prompt truncation and context shifting. Generation validates completion
 reason and token counts as well as the Pydantic answer schema.
@@ -204,12 +205,10 @@ out while a valid direct RAG request is still running.
 
 ## Verification after provisioning
 
-**Known version mismatch:** `rag.verify_local` and `tests/test_deployment.py`
-still require Ollama `0.13.5`, while Compose pins `0.40.22`. The smoke command
-below will reject the configured runtime at its version check. These code/test
-updates are outside documentation cleanup; do not downgrade the deployment or
-interpret that rejection as a model-quality result. `/ready/inference` checks
-model presence only and does not replace inference contract verification.
+The smoke check requires the exact Ollama version pinned in Compose, currently
+`0.40.22`. A different `/api/version` response fails before model calls.
+`/ready/inference` checks model presence only and does not replace inference
+contract verification.
 
 ```bash
 docker compose build api worker migrate

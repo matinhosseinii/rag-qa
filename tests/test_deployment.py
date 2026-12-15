@@ -6,6 +6,16 @@ import subprocess
 
 import pytest
 
+from rag.verify_local import EXPECTED_OLLAMA_VERSION
+
+
+def test_ollama_image_matches_verifier():
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / "compose.yaml").read_text())
+    assert config["services"]["ollama"]["image"] == f"ollama/ollama:{EXPECTED_OLLAMA_VERSION}"
+
 
 def test_private_cpu_ollama_deployment():
     if not shutil.which("docker"):
@@ -18,7 +28,7 @@ def test_private_cpu_ollama_deployment():
     )
     config = json.loads(result.stdout)
     ollama = config["services"]["ollama"]
-    assert ollama["image"] == "ollama/ollama:0.13.5"
+    assert ollama["image"] == f"ollama/ollama:{EXPECTED_OLLAMA_VERSION}"
     assert not ollama.get("ports") and not ollama.get("gpus")
     assert set(ollama["networks"]) == {"rag-internal"}
     assert config["networks"]["rag-internal"]["internal"] is True
