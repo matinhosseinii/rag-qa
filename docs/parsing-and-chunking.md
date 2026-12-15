@@ -70,8 +70,7 @@ into a neighboring chunk.
 
 ## Known PDF limitations
 
-PyMuPDF `dict(sort=False)` was selected from the five Persian benchmark
-fixtures because it preserved block evidence more reliably than Docling.
+The production parser uses PyMuPDF `dict(sort=False)`.
 PyMuPDF can still expose visual-order punctuation, reversed Persian/numeric
 suffixes, unusual combining marks, and font-dependent glyph mappings. NFKC
 removes Arabic presentation forms but does not fix bidi order. Such blocks carry
@@ -80,7 +79,7 @@ repair.
 
 Image-only PDFs are reported as empty when OCR is disabled (the default). Encrypted,
 malformed, over-limit, and text-empty PDFs fail with typed parser errors whose
-messages do not contain document bodies. Docling remains benchmark-only.
+messages do not contain document bodies.
 The current memory isolation uses POSIX `RLIMIT_AS`; unsupported platforms fail
 closed with `parser_resource_limit_unavailable` rather than parsing without a
 memory boundary.
@@ -105,10 +104,6 @@ python -m pip install -e '.[dev]'
 python -m pytest tests/test_parsing.py -vv
 python -m pytest -vv
 ```
-
-The benchmark remains separately installable as documented under
-`benchmarks/pdf_parsers/README.md`; its Docling/PyTorch dependencies are not
-installed by the normal command above.
 
 ## PDF quality diagnostics and optional OCR contract
 

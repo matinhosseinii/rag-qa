@@ -31,7 +31,6 @@ For optional evaluation tools, see [manual comparisons](docs/manual-evaluation.m
 [fixed-context generation](benchmarks/generation_evaluation/README.md),
 [OCR retrieval](benchmarks/ocr_retrieval/README.md), and
 [independent MIRACL retrieval](benchmarks/miracl_fa/README.md).
-The [parser comparison](benchmarks/pdf_parsers/README.md) has separate optional dependencies.
 Original requirements remain in [RAG_SPEC.md](RAG_SPEC.md) pending ADR comparison;
 use the linked API guides for current behavior.
 
