@@ -1,0 +1,84 @@
+name: miracl-fa-lightweight
+
+services:
+  miracl-qdrant:
+    image: qdrant/qdrant:v1.12.6
+    container_name: miracl-fa-lightweight-qdrant
+    volumes:
+      - miracl-index:/qdrant/storage
+    networks:
+      - index
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__MAX_WORKERS: "2"
+      QDRANT__STORAGE__PERFORMANCE__MAX_SEARCH_THREADS: "2"
+    cpus: 2.0
+    mem_limit: 768m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/6333; printf 'GET /readyz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; IFS= read -r response <&3; [[ \"$${response}\" == *\" 200 \"* ]]"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  runner:
+    build:
+      context: ../..
+      dockerfile: benchmarks/miracl_fa/Dockerfile
+    image: miracl-fa-lightweight-runner:v2
+    container_name: miracl-fa-lightweight-runner
+    user: "${MIRACL_UID:-10001}:${MIRACL_GID:-10001}"
+    entrypoint: ["python"]
+    command: ["-m", "benchmarks.miracl_fa.index", "status"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      PYTHONPATH: /app/src:/app
+      HOME: /tmp
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes:
+      - type: bind
+        source: ../datasets/miracl_fa_100_1000
+        target: /app/benchmarks/datasets/miracl_fa_100_1000
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../results/miracl-lightweight
+        target: /results
+        bind:
+          create_host_path: false
+    networks:
+      - index
+      - embedding
+    depends_on:
+      miracl-qdrant:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2.0
+    mem_limit: 768m
+    pids_limit: 128
+    init: true
+    restart: "no"
+
+networks:
+  index:
+    name: miracl-fa-lightweight-index
+    internal: true
+  embedding:
+    name: miracl-fa-lightweight-embedding
+    external: true
+
+volumes:
+  miracl-index:
+    name: miracl-fa-lightweight-index-data

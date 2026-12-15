@@ -1,0 +1,14 @@
+# Allowlist build context; exclude .env, results, source datasets and model assets.
+**
+!src/
+!src/rag/
+!src/rag/__init__.py
+!src/rag/config.py
+!src/rag/embedding.py
+!src/rag/lexical.py
+!benchmarks/
+!benchmarks/__init__.py
+!benchmarks/miracl_fa/
+!benchmarks/miracl_fa/**
+**/__pycache__/**
+**/*.pyc
