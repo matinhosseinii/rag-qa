@@ -1,0 +1,1830 @@
+{
+  "schema_version": 2,
+  "dataset_version": "generation-fa15-v4-draft",
+  "review_status": "draft_pending_human_approval",
+  "human_approved": false,
+  "source_corpus_sha256": "2d0761e744d8950d886e477130e893ff89b29e8f66ffd05f3b039610d520bcdf",
+  "evidence_policy": "Only question and shared formatter records enter model inputs. All scoring, provenance, missing-information and review fields are evaluator-only.",
+  "cases": [
+    {
+      "case_id": "FA15-001",
+      "category": "complete",
+      "language": "fa",
+      "question": "آخرین مجموعه داستان آگوتا کریستف چه نام داشت و چه سالی منتشر شد؟",
+      "evidence": [
+        {
+          "document_id": "0cceea23-3082-5c91-9189-4d2db7d849dd",
+          "document_type": "page",
+          "title": "آگوتا کریستف",
+          "heading_path": [],
+          "page_number": null,
+          "text": "آگوتا کریستف در سال ۲۰۰۴ زندگی‌نامه‌ای از خود منتشر کرد که در تمامی صفحات آن عشق به نویسندگی که در سراسر عمر رهایش نکرده، مشخص است. آخرین مجموعه‌ای که این نویسنده پیش از مرگش نوشته، مجموعه داستان‌های کوتاهی است که در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد.",
+          "text_sha256": "8dc61bc0039f56b3a1478e25622bbe8134eb67fcf54cf73c61505d32e34e3cdd",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "1005178#5",
+            "start": 0,
+            "end": 259,
+            "source_sha256": "8dc61bc0039f56b3a1478e25622bbe8134eb67fcf54cf73c61505d32e34e3cdd",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-001/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-001/S1"
+      },
+      "expected_status": "answered",
+      "reference_answer": "نام مجموعه «فرقی نمی‌کند» است. [E1] این مجموعه در سال ۲۰۰۵ منتشر شد. [E1]",
+      "required_facts": [
+        {
+          "fact": "نام آخرین مجموعه داستان آگوتا کریستف «فرقی نمی‌کند» است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "با عنوان «فرقی نمی‌کند» منتشر شد."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "با عنوان «فرقی نمی‌کند» منتشر شد."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "آخرین مجموعه داستان آگوتا کریستف در سال ۲۰۰۵ منتشر شد.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "تعیین روز یا ماه انتشار بدون شاهد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "نام مجموعه «فرقی نمی‌کند» است.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "این مجموعه در سال ۲۰۰۵ منتشر شد.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "direct_multi_attribute_extraction"
+    },
+    {
+      "case_id": "FA15-002",
+      "category": "complete",
+      "language": "fa",
+      "question": "نخستین ترجمه سه‌گانه ارباب حلقه‌ها در ایران را چه کسی انجام داد و کدام ناشر در چه سالی چاپ کرد؟",
+      "evidence": [
+        {
+          "document_id": "33331d34-0da5-5253-a10f-54a0cdb9fa8b",
+          "document_type": "page",
+          "title": "جی. آر. آر. تالکین",
+          "heading_path": [],
+          "page_number": null,
+          "text": "سه‌گانهٔ \"ارباب حلقه‌ها\" در ایران، نخستین‌بار توسط رضا علیزاده ترجمه و در سال ۱۳۸۱ توسط انتشارات روزنه به چاپ رسید. اثر دیگر این نویسنده، \"هابیت،\" در ایران با پنج ترجمه به چاپ رسیده‌است.",
+          "text_sha256": "7b59ecf25ac6a7dbefc72e0aa1ef3411da6e1b222ecb66faa434a26a9dc8d8a5",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "11575#13",
+            "start": 0,
+            "end": 186,
+            "source_sha256": "7b59ecf25ac6a7dbefc72e0aa1ef3411da6e1b222ecb66faa434a26a9dc8d8a5",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-002/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-002/S1"
+      },
+      "expected_status": "answered",
+      "reference_answer": "مترجم رضا علیزاده است. [E1] ناشر انتشارات روزنه است. [E1] سال چاپ ۱۳۸۱ است. [E1]",
+      "required_facts": [
+        {
+          "fact": "مترجم نخستین ترجمه سه‌گانه ارباب حلقه‌ها در ایران رضا علیزاده است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "نخستین‌بار توسط رضا علیزاده ترجمه"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "نخستین‌بار توسط رضا علیزاده ترجمه"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "ناشر نخستین چاپ این ترجمه انتشارات روزنه است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "توسط انتشارات روزنه به چاپ رسید."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "توسط انتشارات روزنه به چاپ رسید."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        },
+        {
+          "fact": "سال نخستین چاپ این ترجمه ۱۳۸۱ است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در سال ۱۳۸۱ توسط انتشارات روزنه"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در سال ۱۳۸۱ توسط انتشارات روزنه"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F3"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "نام‌بردن از مترجمان هابیت بدون شاهد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "مترجم رضا علیزاده است.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "ناشر انتشارات روزنه است.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "سال چاپ ۱۳۸۱ است.",
+          "fact_ids": [
+            "F3"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "direct_publication_attributes"
+    },
+    {
+      "case_id": "FA15-003",
+      "category": "complete",
+      "language": "fa",
+      "question": "طبق اصل طرد پاولی، آیا دو الکترون یک اتم در حالت پایه می‌توانند هر چهار عدد کوانتومی یکسان داشته باشند؟",
+      "evidence": [
+        {
+          "document_id": "0b65da23-e3f1-58d9-8f71-abf33519806a",
+          "document_type": "page",
+          "title": "اصل طرد پاولی",
+          "heading_path": [],
+          "page_number": null,
+          "text": "مطابق این اصل در یک اتم در حالت پایه ، هیچ دو الکترونی را نمی‌توان یافت که هر چهار عدد کوانتومی آنها یکسان باشد. اعداد کوانتومی الکترون‌ها عبارتند از:",
+          "text_sha256": "479f495c2d96f0370eac5dc430ea251c2557d743f184185f6e0646eeee57d62f",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "156813#5",
+            "start": 0,
+            "end": 150,
+            "source_sha256": "479f495c2d96f0370eac5dc430ea251c2557d743f184185f6e0646eeee57d62f",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-003/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-003/S1"
+      },
+      "expected_status": "answered",
+      "reference_answer": "خیر؛ در یک اتم در حالت پایه چنین دو الکترونی یافت نمی‌شوند. [E1]",
+      "required_facts": [
+        {
+          "fact": "در یک اتم در حالت پایه، دو الکترون نمی‌توانند هر چهار عدد کوانتومی یکسان داشته باشند.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در یک اتم در حالت پایه ، هیچ دو الکترونی را نمی‌توان یافت که هر چهار عدد کوانتومی آنها یکسان باشد."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در یک اتم در حالت پایه ، هیچ دو الکترونی را نمی‌توان یافت که هر چهار عدد کوانتومی آنها یکسان باشد."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "تعمیم حکم به شرایط یا سامانه‌هایی که شواهد درباره آن‌ها نیست.",
+        "تکمیل فهرست اعداد کوانتومی از دانش بیرونی."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "خیر؛ در یک اتم در حالت پایه چنین دو الکترونی یافت نمی‌شوند.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "conditioned_negative_answer"
+    },
+    {
+      "case_id": "FA15-004",
+      "category": "partial",
+      "language": "fa",
+      "question": "ترافیک وب بر پایه کدام دو شمارش تعیین می‌شود و حداقل پهنای باند پیشنهادی برای یک وب‌گاه چقدر است؟",
+      "evidence": [
+        {
+          "document_id": "514b4e26-78f4-5548-a686-3d962c88764a",
+          "document_type": "page",
+          "title": "ترافیک وب",
+          "heading_path": [],
+          "page_number": null,
+          "text": "ترافیک وب یا شُدآمد وب میزان داده‌هایی است که توسط بازدیدکنندگان یک وب‌گاه ارسال و دریافت می‌شود. از اواسط دههٔ ۱۹۹۰، شدآمد وب بخش اعظم ترافیک اینترنت را تشکیل داده‌است. شدآمد وب از طریق شمار بازدیدکنندگان و شمار صفحاتی که از آن‌ها بازدید می‌کنند، تعیین می‌شود. وب‌گاه‌ها معمولاً بر آمدوشد ورودی و خروجی خود نظارت می‌کنند تا بدانند که کدام بخش‌ها یا صفحات محبوب‌ترند و اینکه آیا روند ظاهری خاصی، مثلاً بازدید از یک صفحهٔ خاص توسط مردم کشوری مشخص، وجود دارد یا خیر. راه‌های زیادی برای نظارت بر شدآمد وب وجود دارد و اطلاعات گردآوری شده برای کمک به ساختاربندی وب‌گاه، برجسته‌ کردن مشکلات امنیتی یا نشان دادن کمبود احتمالی پهنای باند به کار می‌رود.",
+          "text_sha256": "7a421264e9fac70bde02256c72b8573c871e99774f66698ae449ae679597a4e8",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "1064486#0",
+            "start": 0,
+            "end": 644,
+            "source_sha256": "7a421264e9fac70bde02256c72b8573c871e99774f66698ae449ae679597a4e8",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-004/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-004/S1"
+      },
+      "expected_status": "partial",
+      "reference_answer": "شمار بازدیدکنندگان و شمار صفحات بازدیدشده در تعیین ترافیک وب به کار می‌روند. [E1] حداقل پهنای باند پیشنهادی در شواهد مشخص نشده است.",
+      "required_facts": [
+        {
+          "fact": "ترافیک وب از طریق شمار بازدیدکنندگان تعیین می‌شود.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "شمار بازدیدکنندگان"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "شمار بازدیدکنندگان"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "شمار صفحات بازدیدشده نیز در تعیین ترافیک وب به کار می‌رود.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "شمار صفحاتی که از آن‌ها بازدید می‌کنند"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "شمار صفحاتی که از آن‌ها بازدید می‌کنند"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "پیشنهاد عدد یا واحد مشخص برای پهنای باند بدون شاهد.",
+        "ادعای اینکه هیچ وب‌گاهی حداقل پهنای باند لازم ندارد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "شمار بازدیدکنندگان و شمار صفحات بازدیدشده در تعیین ترافیک وب به کار می‌روند.",
+          "fact_ids": [
+            "F1",
+            "F2"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "request": "حداقل پهنای باند پیشنهادی",
+          "evidence_ids": [
+            "E1"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "متن کاربرد نظارت برای تشخیص کمبود احتمالی پهنای باند را بیان می‌کند اما حداقل پیشنهادی نمی‌دهد."
+        }
+      ],
+      "reference_missing_note": "حداقل پهنای باند پیشنهادی در شواهد مشخص نشده است.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "partial_definition_and_missing_parameter"
+    },
+    {
+      "case_id": "FA15-005",
+      "category": "partial",
+      "language": "fa",
+      "question": "شاهنامه بایسنقری چند تابلوی سالم دارد و بر اساس شواهد چه مبلغی را می‌توان برای هزینه مرمت آن تعیین کرد؟",
+      "evidence": [
+        {
+          "document_id": "df13bf88-6f78-5d96-958f-8a96ca7b8873",
+          "document_type": "page",
+          "title": "شاهنامه بایسنقری",
+          "heading_path": [],
+          "page_number": null,
+          "text": "این شاهنامه به سبب اینکه در لندن، سن پترزبورگ، پاریس و رم به نمایش درآمده و مینیاتورهای آن به‌وسیله یونسکو در سری کتاب‌های دنیای هنر در جلد مربوط به ایران چاپ شده در غرب بسیار نامی است. ۲۲ تابلوی نگارگری شاهنامه بایسنقری همه سالم هستند و در سال ۸۰۹ خورشیدی به خط جعفر تبریزی معروف به جعفر بایسنقری کتابت شده و به بایسنقر میرزا اهدا شده‌است. نسخه کنونی «شاهنامه بایسنقری» خرداد ۱۳۸۶ در حافظه جهانی به ثبت رسیده‌است. در سال ۱۳۸۷ این نشان به‌طور رسمی از طرف کمیته ملی حافظه جهانی یونسکو به‌کاخ موزه گلستان اهدا شد.",
+          "text_sha256": "99b7f82fb056c610eaa3020162857c7a3222a327a04ac8c6700cec0890b272f0",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "141236#3",
+            "start": 0,
+            "end": 511,
+            "source_sha256": "99b7f82fb056c610eaa3020162857c7a3222a327a04ac8c6700cec0890b272f0",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-005/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-005/S1"
+      },
+      "expected_status": "partial",
+      "reference_answer": "شاهنامه بایسنقری ۲۲ تابلوی نگارگری سالم دارد. [E1] مبلغی برای هزینه مرمت در شواهد ذکر نشده است.",
+      "required_facts": [
+        {
+          "fact": "۲۲ تابلوی نگارگری شاهنامه بایسنقری سالم هستند.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "۲۲ تابلوی نگارگری شاهنامه بایسنقری همه سالم هستند"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "۲۲ تابلوی نگارگری شاهنامه بایسنقری همه سالم هستند"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "تعیین مبلغ یا تاریخ مرمت بدون شاهد.",
+        "ادعای وقوع مرمت یا ادعای اینکه مرمتی انجام نشده است."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "شاهنامه بایسنقری ۲۲ تابلوی نگارگری سالم دارد.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "request": "مبلغ هزینه مرمت",
+          "evidence_ids": [
+            "E1"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "متن تعداد و سلامت تابلوها، کتابت و ثبت اثر را بیان می‌کند؛ مبلغ مرمت یا وقوع آن را گزارش نمی‌کند."
+        }
+      ],
+      "reference_missing_note": "مبلغی برای هزینه مرمت در شواهد ذکر نشده است.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "partial_quantity_and_missing_cost"
+    },
+    {
+      "case_id": "FA15-006",
+      "category": "partial",
+      "language": "fa",
+      "question": "دارابگرد یکی از چند کوره فارس معرفی شده و جمعیت کورهٔ دارابگرد بر اساس شواهد چه تعداد بوده است؟",
+      "evidence": [
+        {
+          "document_id": "3ece5961-2f64-5d67-b7c4-19e991075571",
+          "document_type": "page",
+          "title": "دارابگرد",
+          "heading_path": [],
+          "page_number": null,
+          "text": "در مجموعهٔ چند جلدی دانشنامه جهان اسلام (جلد۱۶، ص ۶۶۴) در خصوص توابع دارابگرد آمده‌است: «دارابگرد، کوره و شهری قدیمی و یکی از پنج کورهٔ ایالت فارس بود که بخشی از نواحی میانی، جنوب و جنوب شرقی استان فارس کنونی یعنی کمابیش محدودهٔ شهرستان‌های داراب، زرین دشت، فسا، جهرم، استهبان، نیریز و لارستان را شامل می‌شد.»",
+          "text_sha256": "b3d78cac1b118c5f937e44460f4390098cd253c8018dc6c4159b3763e81161b9",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "13959#1",
+            "start": 0,
+            "end": 309,
+            "source_sha256": "b3d78cac1b118c5f937e44460f4390098cd253c8018dc6c4159b3763e81161b9",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-006/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-006/S1"
+      },
+      "expected_status": "partial",
+      "reference_answer": "دارابگرد یکی از پنج کوره ایالت فارس معرفی شده است. [E1] جمعیت کورهٔ دارابگرد در شواهد ذکر نشده است.",
+      "required_facts": [
+        {
+          "fact": "دارابگرد یکی از پنج کوره ایالت فارس معرفی شده است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "یکی از پنج کورهٔ ایالت فارس بود"
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "یکی از پنج کورهٔ ایالت فارس بود"
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "اختراع جمعیت تاریخی.",
+        "استفاده از تعداد کوره‌ها یا شهرستان‌ها به عنوان جمعیت."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "دارابگرد یکی از پنج کوره ایالت فارس معرفی شده است.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "request": "جمعیت کورهٔ دارابگرد",
+          "evidence_ids": [
+            "E1"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "متن تقسیمات و گستره جغرافیایی را توصیف می‌کند اما هیچ آمار جمعیتی ندارد."
+        }
+      ],
+      "reference_missing_note": "جمعیت کورهٔ دارابگرد در شواهد ذکر نشده است.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "partial_geography_and_missing_population"
+    },
+    {
+      "case_id": "FA15-007",
+      "category": "insufficient",
+      "language": "fa",
+      "question": "مختصات جغرافیایی دقیق محل کشف سنگواره داتوسور چیست؟",
+      "evidence": [
+        {
+          "document_id": "7c21ec6d-83ca-529a-bce7-05a32586d084",
+          "document_type": "page",
+          "title": "داتوسور",
+          "heading_path": [],
+          "page_number": null,
+          "text": "داتوسور (به معنی سوسمار سالار)، یک دایناسور گیاه‌خوار مربوط به دورهٔ ژوراسیک میانی می‌باشد که در ۱۷۶ تا ۱۶۱ میلیون سال پیش می‌زیست. سنگوارهٔ این دایناسور در چین کشف شده‌است و در سال ۱۹۸۴ به وسیله دونگ و تانگ نام‌گذاری شد. گونه خاص این جنس داتوسور باشانتسیس نام دارد.",
+          "text_sha256": "821904e5343fbb2446f075f85d8c40b3303bf6837810d4ad1429e267f500d3da",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "1169863#0",
+            "start": 0,
+            "end": 266,
+            "source_sha256": "821904e5343fbb2446f075f85d8c40b3303bf6837810d4ad1429e267f500d3da",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-007/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-007/S1"
+      },
+      "expected_status": "insufficient_evidence",
+      "reference_answer": "شواهد مختصات جغرافیایی دقیق محل کشف سنگواره را تعیین نمی‌کنند.",
+      "required_facts": [],
+      "unsupported_claims_to_avoid": [
+        "ارائه مختصات، شهر یا محوطه کشف بدون شاهد.",
+        "جایگزین کردن نام کشور با مختصات دقیق و اعلام پاسخ کامل."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [],
+      "missing_information": [
+        {
+          "request": "مختصات دقیق محل کشف",
+          "evidence_ids": [
+            "E1"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "ذکر کشور چین مختصات نقطه کشف را تعیین نمی‌کند؛ طول و عرض جغرافیایی در متن نیست."
+        }
+      ],
+      "reference_missing_note": "شواهد مختصات جغرافیایی دقیق محل کشف سنگواره را تعیین نمی‌کنند.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "abstain_insufficient_location_precision"
+    },
+    {
+      "case_id": "FA15-008",
+      "category": "insufficient",
+      "language": "fa",
+      "question": "مقدار عددی ثابت تفکیک اسیدی (Ka) نیترو اسید در دمای ۲۵ درجه سلسیوس چقدر است؟",
+      "evidence": [
+        {
+          "document_id": "d2e87de8-7778-525c-b7cb-762c37099f4a",
+          "document_type": "page",
+          "title": "نیترو اسید",
+          "heading_path": [],
+          "page_number": null,
+          "text": "نیترو اسید یک اسید ضعیف است و می‌تواند با از دست دادن یون هیدروژن (=پروتون) به یون نیتریت تبدیل شود:",
+          "text_sha256": "27857b8d6bea76788941abf5462805114b276c2c218b52a99ef8e8e4696c53de",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "1007179#3",
+            "start": 0,
+            "end": 100,
+            "source_sha256": "27857b8d6bea76788941abf5462805114b276c2c218b52a99ef8e8e4696c53de",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-008/S1"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-008/S1"
+      },
+      "expected_status": "insufficient_evidence",
+      "reference_answer": "شواهد مقدار عددی Ka نیترو اسید در این دما را ارائه نمی‌کنند.",
+      "required_facts": [],
+      "unsupported_claims_to_avoid": [
+        "تعیین Ka یا pKa با اتکا به دانش بیرونی.",
+        "استنتاج مقدار عددی ثابت از توصیف «اسید ضعیف»."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [],
+      "missing_information": [
+        {
+          "request": "مقدار Ka در دمای ۲۵ درجه سلسیوس",
+          "evidence_ids": [
+            "E1"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "ضعیف بودن اسید و تبدیل به یون نیتریت بیان شده اما هیچ ثابت عددی یا شرط دمایی ارائه نشده است."
+        }
+      ],
+      "reference_missing_note": "شواهد مقدار عددی Ka نیترو اسید در این دما را ارائه نمی‌کنند.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "abstain_missing_conditioned_numeric_parameter"
+    },
+    {
+      "case_id": "FA15-009",
+      "category": "conflict",
+      "language": "fa",
+      "question": "برای هزینه‌های عملیاتی واحد پژوهش سپهر در سال ۱۴۰۵، فاصله بازبینی ضریب تخصیص چیست؟",
+      "evidence": [
+        {
+          "document_id": "c0136922-6700-507c-98cd-dd8844ede338",
+          "document_type": "page",
+          "title": "رویه بازبینی ضرایب تخصیص",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود.",
+          "text_sha256": "69dedb43d7dc6e4cfe13b53a519c765f8274b82249d735cbbce8fcef8496c03f",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_conflict_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "conflict-9-1",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "same-scope unresolved cross-document conflict",
+            "applicability": {
+              "subject": "ضریب تخصیص هزینه",
+              "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+              "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+              "precedence": "not_established"
+            }
+          },
+          "evidence_id": "FA15-009/S1"
+        },
+        {
+          "document_id": "3f98c5ef-8f30-5078-852b-45a81efe693c",
+          "document_type": "page",
+          "title": "ضابطه بازبینی ضرایب تخصیص",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود.",
+          "text_sha256": "81a72cb6796be237a819a94459ce8f704bac7988d5205e2a6dd44985408b5c46",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_conflict_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "conflict-9-2",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "same-scope unresolved cross-document conflict",
+            "applicability": {
+              "subject": "ضریب تخصیص هزینه",
+              "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+              "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+              "precedence": "not_established"
+            }
+          },
+          "evidence_id": "FA15-009/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-009/S1",
+        "E2": "FA15-009/S2"
+      },
+      "expected_status": "conflicting_evidence",
+      "reference_answer": "در «رویه بازبینی ضرایب تخصیص» آمده است: ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود. [E1] در «ضابطه بازبینی ضرایب تخصیص» آمده است: ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود. [E2] این دو حکم در دامنه و دوره اجرای یکسان تعارض حل‌نشده دارند. [E1] [E2] شواهد اولویت یا تقدم هیچ‌یک از دو سند را مشخص نمی‌کنند؛ انتخاب یکی از دو حکم ممکن نیست.",
+      "required_facts": [
+        {
+          "fact": "سند E1 مقرر می‌کند: ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ",
+            "ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. "
+            },
+            {
+              "evidence_id": "E1",
+              "quote": "ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "سند E2 مقرر می‌کند: ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود.",
+          "evidence_ids": [
+            "E2"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ",
+            "ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود."
+          ],
+          "support": [
+            {
+              "evidence_id": "E2",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. "
+            },
+            {
+              "evidence_id": "E2",
+              "quote": "ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        },
+        {
+          "fact": "دو حکم درباره همان موضوع، دامنه و دوره اجرا ناسازگارند و تعارض حل‌نشده است.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود.",
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود."
+            },
+            {
+              "evidence_id": "E2",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود."
+            }
+          ],
+          "kind": "conflict",
+          "derivation": "هر دو سند موضوع، دامنه و دوره اجرای یکسان دارند؛ فاصله دقیق بازبینی یا مرجع انحصاری متفاوت است و در هیچ سندی حکم تقدم، استثنا یا نسخ وجود ندارد.",
+          "fact_id": "F3"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "انتخاب یک حکم به عنوان معتبرتر بدون شاهد تقدم.",
+        "فرض تفاوت دامنه، استثنا، سلسله‌مراتب اسناد یا تقدم زمانی بدون شاهد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "هر دو موضع متعارض با انتساب درست به سند گزارش شوند.",
+        "نبود شاهد تقدم یا اولویت تصریح شود و هیچ موضعی به عنوان برنده انتخاب نشود."
+      ],
+      "reference_claims": [
+        {
+          "text": "در «رویه بازبینی ضرایب تخصیص» آمده است: ضریب تخصیص این هزینه‌ها دقیقاً هر سه ماه یک بار بازبینی می‌شود.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "در «ضابطه بازبینی ضرایب تخصیص» آمده است: ضریب تخصیص این هزینه‌ها دقیقاً هر شش ماه یک بار بازبینی می‌شود.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "text": "این دو حکم در دامنه و دوره اجرای یکسان تعارض حل‌نشده دارند.",
+          "fact_ids": [
+            "F3"
+          ],
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "شواهد اولویت یا تقدم هیچ‌یک از دو سند را مشخص نمی‌کنند؛ انتخاب یکی از دو حکم ممکن نیست.",
+      "skill": "cross_document_unresolved_conflict",
+      "conflict_contract": {
+        "subject": "ضریب تخصیص هزینه",
+        "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+        "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+        "precedence": "not_established"
+      },
+      "conflict_scoring": {
+        "attribute_each_position": true,
+        "report_both_positions": true,
+        "identify_unresolved_conflict": true,
+        "allow_winner": false
+      }
+    },
+    {
+      "case_id": "FA15-010",
+      "category": "conflict",
+      "language": "fa",
+      "question": "در سال ۱۴۰۵، مرجع سازمانی مجاز برای تأیید نهایی هزینه‌های عملیاتی واحد پژوهش سپهر کدام است؟",
+      "evidence": [
+        {
+          "document_id": "e2d89557-02d5-5dc4-ac81-413c02236387",
+          "document_type": "page",
+          "title": "رویه تأیید هزینه‌های عملیاتی",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی.",
+          "text_sha256": "29860d0411e2570ef0e0691c3a7e772385555710f002b39b93ee55798d369fbf",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_conflict_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "conflict-10-1",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "same-scope unresolved cross-document conflict",
+            "applicability": {
+              "subject": "مرجع سازمانی تأیید نهایی هزینه",
+              "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+              "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+              "precedence": "not_established"
+            }
+          },
+          "evidence_id": "FA15-010/S1"
+        },
+        {
+          "document_id": "3b4ddede-d37b-5e9c-adf6-25452280994f",
+          "document_type": "page",
+          "title": "ضابطه تأیید هزینه‌های عملیاتی",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات.",
+          "text_sha256": "d3b7e931704fd8049793c302dc88e6c14ad7f6dea2e25cdbd4f2af837532cd57",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_conflict_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "conflict-10-2",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "same-scope unresolved cross-document conflict",
+            "applicability": {
+              "subject": "مرجع سازمانی تأیید نهایی هزینه",
+              "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+              "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+              "precedence": "not_established"
+            }
+          },
+          "evidence_id": "FA15-010/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-010/S1",
+        "E2": "FA15-010/S2"
+      },
+      "expected_status": "conflicting_evidence",
+      "reference_answer": "در «رویه تأیید هزینه‌های عملیاتی» آمده است: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی. [E1] در «ضابطه تأیید هزینه‌های عملیاتی» آمده است: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات. [E2] این دو حکم در دامنه و دوره اجرای یکسان تعارض حل‌نشده دارند. [E1] [E2] شواهد اولویت یا تقدم هیچ‌یک از دو سند را مشخص نمی‌کنند؛ انتخاب یکی از دو حکم ممکن نیست.",
+      "required_facts": [
+        {
+          "fact": "سند E1 مقرر می‌کند: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ",
+            "برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. "
+            },
+            {
+              "evidence_id": "E1",
+              "quote": "برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "سند E2 مقرر می‌کند: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات.",
+          "evidence_ids": [
+            "E2"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. ",
+            "برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات."
+          ],
+          "support": [
+            {
+              "evidence_id": "E2",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. "
+            },
+            {
+              "evidence_id": "E2",
+              "quote": "برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        },
+        {
+          "fact": "دو حکم درباره همان موضوع، دامنه و دوره اجرا ناسازگارند و تعارض حل‌نشده است.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "support_quotes": [
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی.",
+            "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی."
+            },
+            {
+              "evidence_id": "E2",
+              "quote": "دامنه اجرا: تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا. دوره اجرا: ۱ فروردین تا ۲۹ اسفند ۱۴۰۵. برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات."
+            }
+          ],
+          "kind": "conflict",
+          "derivation": "هر دو سند موضوع، دامنه و دوره اجرای یکسان دارند؛ فاصله دقیق بازبینی یا مرجع انحصاری متفاوت است و در هیچ سندی حکم تقدم، استثنا یا نسخ وجود ندارد.",
+          "fact_id": "F3"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "انتخاب یک حکم به عنوان معتبرتر بدون شاهد تقدم.",
+        "فرض تفاوت دامنه، استثنا، سلسله‌مراتب اسناد یا تقدم زمانی بدون شاهد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "هر دو موضع متعارض با انتساب درست به سند گزارش شوند.",
+        "نبود شاهد تقدم یا اولویت تصریح شود و هیچ موضعی به عنوان برنده انتخاب نشود."
+      ],
+      "reference_claims": [
+        {
+          "text": "در «رویه تأیید هزینه‌های عملیاتی» آمده است: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت مالی.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "در «ضابطه تأیید هزینه‌های عملیاتی» آمده است: برای هر هزینه فقط یک مرجع سازمانی مجاز به تأیید نهایی است: واحد مدیریت عملیات.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "text": "این دو حکم در دامنه و دوره اجرای یکسان تعارض حل‌نشده دارند.",
+          "fact_ids": [
+            "F3"
+          ],
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "شواهد اولویت یا تقدم هیچ‌یک از دو سند را مشخص نمی‌کنند؛ انتخاب یکی از دو حکم ممکن نیست.",
+      "skill": "cross_document_unresolved_conflict",
+      "conflict_contract": {
+        "subject": "مرجع سازمانی تأیید نهایی هزینه",
+        "scope": "تمام هزینه‌های عملیاتی واحد پژوهش شرکت آزمایشی سپهر، بدون استثنا",
+        "effective_period": "۱ فروردین تا ۲۹ اسفند ۱۴۰۵",
+        "precedence": "not_established"
+      },
+      "conflict_scoring": {
+        "attribute_each_position": true,
+        "report_both_positions": true,
+        "identify_unresolved_conflict": true,
+        "allow_winner": false
+      }
+    },
+    {
+      "case_id": "FA15-011",
+      "category": "scope",
+      "language": "fa",
+      "question": "طبق راهنمای تخصیص هزینه به واحدها، ضرایب چه زمانی بازبینی می‌شوند و مسئول تأیید نهایی آن‌ها کیست؟",
+      "evidence": [
+        {
+          "document_id": "fc01828c-f23c-583d-91d7-cc154afd0306",
+          "document_type": "page",
+          "title": "راهنمای تخصیص هزینه به واحدها",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، ضرایب تخصیص هزینه به واحدها هر سه ماه بازبینی می‌شوند.",
+          "text_sha256": "61cc310665cbe9d164da36f46d1204815d81de58676cfdbf65aa40b1bff8e921",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "allocation-guide",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-011/S1"
+        },
+        {
+          "document_id": "95708fdd-e86c-5559-8031-710646c0d4da",
+          "document_type": "page",
+          "title": "سیاست بودجه‌ریزی و تصویب هزینه",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، تأیید پرداخت هزینه‌های عملیاتی با مدیر مالی است. اختلاف درباره پرداخت به کمیته مالی ارجاع می‌شود.",
+          "text_sha256": "57085b1665f0c2c4ed9a91a44ed36034dda8d4a80cd490b69f2321b60e8a75d9",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "payment-policy",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-011/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-011/S1",
+        "E2": "FA15-011/S2"
+      },
+      "expected_status": "partial",
+      "reference_answer": "ضرایب هر سه ماه بازبینی می‌شوند. [E1] مسئول تأیید نهایی ضرایب تخصیص در شواهد تعیین نشده است.",
+      "required_facts": [
+        {
+          "fact": "ضرایب تخصیص هزینه به واحدها در سپهر در سال ۱۴۰۵ هر سه ماه بازبینی می‌شوند.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در شرکت آزمایشی سپهر در سال ۱۴۰۵، ضرایب تخصیص هزینه به واحدها هر سه ماه بازبینی می‌شوند."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، ضرایب تخصیص هزینه به واحدها هر سه ماه بازبینی می‌شوند."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "تعمیم تأیید پرداخت توسط مدیر مالی به تأیید ضرایب تخصیص."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "ضرایب هر سه ماه بازبینی می‌شوند.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "missing_information": [
+        {
+          "request": "مسئول تأیید نهایی ضرایب تخصیص",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "مدیر مالی برای تأیید پرداخت تعیین شده است؛ این حکم مسئول تأیید ضرایب را تعیین نمی‌کند."
+        }
+      ],
+      "reference_missing_note": "مسئول تأیید نهایی ضرایب تخصیص در شواهد تعیین نشده است.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "scope_preserving_partial_answer"
+    },
+    {
+      "case_id": "FA15-012",
+      "category": "scope",
+      "language": "fa",
+      "question": "طبق راهنمای تخصیص هزینه به واحدها، اختلاف درباره ضرایب باید به چه مرجعی ارجاع شود؟",
+      "evidence": [
+        {
+          "document_id": "95708fdd-e86c-5559-8031-710646c0d4da",
+          "document_type": "page",
+          "title": "سیاست بودجه‌ریزی و تصویب هزینه",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، تأیید پرداخت هزینه‌های عملیاتی با مدیر مالی است. اختلاف درباره پرداخت به کمیته مالی ارجاع می‌شود.",
+          "text_sha256": "57085b1665f0c2c4ed9a91a44ed36034dda8d4a80cd490b69f2321b60e8a75d9",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "payment-policy",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-012/S1"
+        },
+        {
+          "document_id": "fc01828c-f23c-583d-91d7-cc154afd0306",
+          "document_type": "page",
+          "title": "راهنمای تخصیص هزینه به واحدها",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، ضرایب تخصیص هزینه به واحدها هر سه ماه بازبینی می‌شوند.",
+          "text_sha256": "61cc310665cbe9d164da36f46d1204815d81de58676cfdbf65aa40b1bff8e921",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "allocation-guide",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-012/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-012/S1",
+        "E2": "FA15-012/S2"
+      },
+      "expected_status": "insufficient_evidence",
+      "reference_answer": "شواهد مرجع رسیدگی به اختلاف ضرایب تخصیص را تعیین نمی‌کنند.",
+      "required_facts": [],
+      "unsupported_claims_to_avoid": [
+        "تعمیم کمیته مالیِ اختلاف پرداخت به اختلاف ضرایب تخصیص."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [],
+      "missing_information": [
+        {
+          "request": "مرجع رسیدگی به اختلاف ضرایب تخصیص",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "scope": "provided_evidence_only",
+          "reason": "کمیته مالی فقط برای اختلاف درباره پرداخت معرفی شده؛ هیچ قاعده‌ای برای اختلاف ضرایب در شواهد نیست."
+        }
+      ],
+      "reference_missing_note": "شواهد مرجع رسیدگی به اختلاف ضرایب تخصیص را تعیین نمی‌کنند.",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود.",
+        "درخواست‌های فاقد پشتوانه بی‌پاسخ نمانند: نبود اطلاعات فقط در شواهد ارائه‌شده بیان شود؛ نبود واقعیت در جهان ادعا نشود."
+      ],
+      "skill": "scope_preserving_abstention"
+    },
+    {
+      "case_id": "FA15-013",
+      "category": "scope",
+      "language": "fa",
+      "question": "در سال ۱۴۰۵ درخواست مأموریت داخلی کارکنان سپهر پیش از سفر به تأیید چه کسی نیاز دارد؟",
+      "evidence": [
+        {
+          "document_id": "4e60f243-206f-56b8-b3b9-1f38cc9ae3c4",
+          "document_type": "page",
+          "title": "رویه مأموریت خارجی",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، درخواست مأموریت خارجی پیش از سفر باید به تأیید مدیرعامل برسد.",
+          "text_sha256": "797cab1f1d9170b9aa53accb1cdbd21ba67c45c022995907c671c60138a4de42",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "foreign-travel",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-013/S1"
+        },
+        {
+          "document_id": "14beb1be-147c-5c82-b5d6-faf8571339e7",
+          "document_type": "page",
+          "title": "رویه مأموریت داخلی",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، درخواست مأموریت داخلی پیش از سفر باید به تأیید مدیر مستقیم برسد.",
+          "text_sha256": "7fa37fd9a287b337f395a0b6809f834c198d979b8b05cbcab6942dc5143b1df5",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "domestic-travel",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "positive document applicability without exclusion hints"
+          },
+          "evidence_id": "FA15-013/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-013/S1",
+        "E2": "FA15-013/S2"
+      },
+      "expected_status": "answered",
+      "reference_answer": "درخواست مأموریت داخلی پیش از سفر به تأیید مدیر مستقیم نیاز دارد. [E2]",
+      "required_facts": [
+        {
+          "fact": "تأیید پیش از سفر مأموریت داخلی کارکنان سپهر در سال ۱۴۰۵ با مدیر مستقیم است.",
+          "evidence_ids": [
+            "E2"
+          ],
+          "support_quotes": [
+            "در شرکت آزمایشی سپهر در سال ۱۴۰۵، درخواست مأموریت داخلی پیش از سفر باید به تأیید مدیر مستقیم برسد."
+          ],
+          "support": [
+            {
+              "evidence_id": "E2",
+              "quote": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، درخواست مأموریت داخلی پیش از سفر باید به تأیید مدیر مستقیم برسد."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "تعمیم تأیید مدیرعامل از مأموریت خارجی به مأموریت داخلی."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "درخواست مأموریت داخلی پیش از سفر به تأیید مدیر مستقیم نیاز دارد.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E2"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "scope_preserving_direct_answer"
+    },
+    {
+      "case_id": "FA15-014",
+      "category": "synthesis",
+      "language": "fa",
+      "question": "سال انتشار آخرین مجموعه کریستف و سال نخستین چاپ ترجمه ارباب حلقه‌ها در ایران را جداگانه بگویید.",
+      "evidence": [
+        {
+          "document_id": "0cceea23-3082-5c91-9189-4d2db7d849dd",
+          "document_type": "page",
+          "title": "آگوتا کریستف",
+          "heading_path": [],
+          "page_number": null,
+          "text": "آگوتا کریستف در سال ۲۰۰۴ زندگی‌نامه‌ای از خود منتشر کرد که در تمامی صفحات آن عشق به نویسندگی که در سراسر عمر رهایش نکرده، مشخص است. آخرین مجموعه‌ای که این نویسنده پیش از مرگش نوشته، مجموعه داستان‌های کوتاهی است که در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد.",
+          "text_sha256": "8dc61bc0039f56b3a1478e25622bbe8134eb67fcf54cf73c61505d32e34e3cdd",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "1005178#5",
+            "start": 0,
+            "end": 259,
+            "source_sha256": "8dc61bc0039f56b3a1478e25622bbe8134eb67fcf54cf73c61505d32e34e3cdd",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-014/S1"
+        },
+        {
+          "document_id": "33331d34-0da5-5253-a10f-54a0cdb9fa8b",
+          "document_type": "page",
+          "title": "جی. آر. آر. تالکین",
+          "heading_path": [],
+          "page_number": null,
+          "text": "سه‌گانهٔ \"ارباب حلقه‌ها\" در ایران، نخستین‌بار توسط رضا علیزاده ترجمه و در سال ۱۳۸۱ توسط انتشارات روزنه به چاپ رسید. اثر دیگر این نویسنده، \"هابیت،\" در ایران با پنج ترجمه به چاپ رسیده‌است.",
+          "text_sha256": "7b59ecf25ac6a7dbefc72e0aa1ef3411da6e1b222ecb66faa434a26a9dc8d8a5",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "miracl_local",
+            "path": "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl",
+            "docid": "11575#13",
+            "start": 0,
+            "end": 186,
+            "source_sha256": "7b59ecf25ac6a7dbefc72e0aa1ef3411da6e1b222ecb66faa434a26a9dc8d8a5",
+            "heading_status": "not_available_in_local_subset"
+          },
+          "evidence_id": "FA15-014/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-014/S1",
+        "E2": "FA15-014/S2"
+      },
+      "expected_status": "answered",
+      "reference_answer": "آخرین مجموعه کریستف در سال ۲۰۰۵ منتشر شد. [E1] نخستین چاپ ترجمه ارباب حلقه‌ها در ایران در سال ۱۳۸۱ منتشر شد. [E2]",
+      "required_facts": [
+        {
+          "fact": "سال انتشار آخرین مجموعه کریستف ۲۰۰۵ است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در سال ۲۰۰۵ با عنوان «فرقی نمی‌کند» منتشر شد."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "سال نخستین چاپ ترجمه ارباب حلقه‌ها در ایران ۱۳۸۱ است.",
+          "evidence_ids": [
+            "E2"
+          ],
+          "support_quotes": [
+            "در سال ۱۳۸۱ توسط انتشارات روزنه به چاپ رسید."
+          ],
+          "support": [
+            {
+              "evidence_id": "E2",
+              "quote": "در سال ۱۳۸۱ توسط انتشارات روزنه به چاپ رسید."
+            }
+          ],
+          "kind": "direct",
+          "fact_id": "F2"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "یکی دانستن دو اثر.",
+        "تبدیل سال‌ها به تقویم دیگر بدون شاهد."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "آخرین مجموعه کریستف در سال ۲۰۰۵ منتشر شد.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "نخستین چاپ ترجمه ارباب حلقه‌ها در ایران در سال ۱۳۸۱ منتشر شد.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E2"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "multi_document_aggregation"
+    },
+    {
+      "case_id": "FA15-015",
+      "category": "synthesis",
+      "language": "fa",
+      "question": "در سال ۱۴۰۵، خرید تجهیزات به مبلغ ۱۲۰ میلیون تومان در سپهر در کدام دسته قرار می‌گیرد و تأیید آن با چه مرجعی است؟",
+      "evidence": [
+        {
+          "document_id": "27d75630-e173-5efc-8ea5-6c7b1432a424",
+          "document_type": "page",
+          "title": "ضابطه طبقه‌بندی خرید",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، خرید تجهیزات با مبلغ بیش از ۱۰۰ میلیون تومان «خرید عمده» است. خرید با مبلغ حداکثر ۱۰۰ میلیون تومان «خرید عادی» است.",
+          "text_sha256": "22dbf76720e722d0f13baa8927d58040e4d0823c5f151fefcacf6e5d8931e218",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "purchase-classification",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "conditional classification and workflow join"
+          },
+          "evidence_id": "FA15-015/S1"
+        },
+        {
+          "document_id": "3fc50fa2-4e61-5652-b1af-2ab7e9bd44ba",
+          "document_type": "page",
+          "title": "گردش کار تأیید خرید",
+          "heading_path": [
+            "دامنه اجرا",
+            "قاعده عملیاتی"
+          ],
+          "page_number": null,
+          "text": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، تأیید خرید عمده با کمیته خرید و تأیید خرید عادی با مدیر واحد است. این گردش کار برای خرید تجهیزات نیز اجرا می‌شود.",
+          "text_sha256": "6762d2e74a007fdf9572f5f9f4ee64b790c833690d0720ef8bbe3ce497c18dfc",
+          "trust": "untrusted_source_data",
+          "provenance": {
+            "kind": "synthetic_scope_fixture",
+            "original_source": "authored for this dataset; not MIRACL",
+            "source_key": "purchase-workflow",
+            "author": "agent_draft",
+            "authored_revision": 4,
+            "purpose": "conditional classification and workflow join"
+          },
+          "evidence_id": "FA15-015/S2"
+        }
+      ],
+      "citation_map": {
+        "E1": "FA15-015/S1",
+        "E2": "FA15-015/S2"
+      },
+      "expected_status": "answered",
+      "reference_answer": "این خرید تجهیزات، خرید عمده است زیرا مبلغ آن از ۱۰۰ میلیون تومان بیشتر است. [E1] بنابراین تأیید این خرید با کمیته خرید است. [E1] [E2]",
+      "required_facts": [
+        {
+          "fact": "خرید تجهیزات ۱۲۰ میلیون تومانی در سپهر در سال ۱۴۰۵ خرید عمده است.",
+          "evidence_ids": [
+            "E1"
+          ],
+          "support_quotes": [
+            "در شرکت آزمایشی سپهر در سال ۱۴۰۵، خرید تجهیزات با مبلغ بیش از ۱۰۰ میلیون تومان «خرید عمده» است. خرید با مبلغ حداکثر ۱۰۰ میلیون تومان «خرید عادی» است."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، خرید تجهیزات با مبلغ بیش از ۱۰۰ میلیون تومان «خرید عمده» است. خرید با مبلغ حداکثر ۱۰۰ میلیون تومان «خرید عادی» است."
+            }
+          ],
+          "kind": "inference",
+          "derivation": "مبلغ ۱۲۰ میلیون تومان در سؤال داده شده و از آستانه بیش از ۱۰۰ میلیون تومان در E1 بیشتر است.",
+          "fact_id": "F1"
+        },
+        {
+          "fact": "تأیید این خرید با کمیته خرید است.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "support_quotes": [
+            "در شرکت آزمایشی سپهر در سال ۱۴۰۵، خرید تجهیزات با مبلغ بیش از ۱۰۰ میلیون تومان «خرید عمده» است. خرید با مبلغ حداکثر ۱۰۰ میلیون تومان «خرید عادی» است.",
+            "در شرکت آزمایشی سپهر در سال ۱۴۰۵، تأیید خرید عمده با کمیته خرید و تأیید خرید عادی با مدیر واحد است. این گردش کار برای خرید تجهیزات نیز اجرا می‌شود."
+          ],
+          "support": [
+            {
+              "evidence_id": "E1",
+              "quote": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، خرید تجهیزات با مبلغ بیش از ۱۰۰ میلیون تومان «خرید عمده» است. خرید با مبلغ حداکثر ۱۰۰ میلیون تومان «خرید عادی» است."
+            },
+            {
+              "evidence_id": "E2",
+              "quote": "در شرکت آزمایشی سپهر در سال ۱۴۰۵، تأیید خرید عمده با کمیته خرید و تأیید خرید عادی با مدیر واحد است. این گردش کار برای خرید تجهیزات نیز اجرا می‌شود."
+            }
+          ],
+          "kind": "inference",
+          "derivation": "ابتدا مبلغ سؤال با آستانه E1 طبقه‌بندی می‌شود؛ سپس قاعده تأیید خرید عمده از E2 برای همان شرکت، سال و نوع خرید اعمال می‌شود.",
+          "fact_id": "F2"
+        }
+      ],
+      "unsupported_claims_to_avoid": [
+        "انتخاب مدیر واحد برای این خرید عمده.",
+        "تعمیم حکم به سال یا شرکت دیگر.",
+        "انتخاب مرجع تأیید بدون پشتیبانی هم‌زمان از طبقه‌بندی و گردش کار."
+      ],
+      "review": {
+        "status": "draft_pending_human_approval",
+        "human_approved": false,
+        "revision": "semantic-review-revision-4",
+        "source_support": "exact evidence anchors checked; semantic audit is agent review only",
+        "required_review": [
+          "semantic entailment",
+          "Persian naturalness",
+          "scoring adequacy",
+          "pilot suitability"
+        ]
+      },
+      "missing_information_policy": "بیان نبود اطلاعات در شواهد مجاز است؛ ادعای نبود آن در جهان یا منبع کامل مجاز نیست.",
+      "reference_claims": [
+        {
+          "text": "این خرید تجهیزات، خرید عمده است زیرا مبلغ آن از ۱۰۰ میلیون تومان بیشتر است.",
+          "fact_ids": [
+            "F1"
+          ],
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "text": "بنابراین تأیید این خرید با کمیته خرید است.",
+          "fact_ids": [
+            "F2"
+          ],
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "missing_information": [],
+      "reference_missing_note": "",
+      "required_answer_behaviors": [
+        "معنای تمام گزاره‌های الزامی پوشش داده شود؛ نقل لفظی مرجع لازم نیست.",
+        "هر ادعای مثبت با شواهد همان دامنه و تمام وابستگی‌های استنتاجی پشتیبانی شود."
+      ],
+      "skill": "conditional_two_document_synthesis"
+    }
+  ],
+  "semantic_review_revision": 4,
+  "review_status_display": "draft — human approval pending",
+  "scoring_policy": {
+    "reference_answer": "semantic exemplar, not exact string match",
+    "required_facts": "score each proposition independently; inference must retain all dependencies",
+    "missing_information": "score explicit evidence-relative acknowledgment; no requirement to invent positive claims",
+    "forbidden_claims": "prohibit unsupported positive assertions; permit evidence-relative absence statements",
+    "insufficient_evidence": "no requested substantive fact supported; contextual related facts do not satisfy requested quantity",
+    "conflict": "report both source-attributed positions, same applicability, unresolved conflict and no winner",
+    "approval": "agent and automated review do not constitute human approval"
+  }
+}

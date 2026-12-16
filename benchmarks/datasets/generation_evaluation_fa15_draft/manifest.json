@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "dataset_version": "generation-fa15-v4-draft",
+  "review_status": "draft_pending_human_approval",
+  "human_approved": false,
+  "files": {
+    "cases.json": "47385a573b40a7698a0635208bd7939fb8628b1ee4fb0b531dd338815deb6dac"
+  },
+  "source_files": {
+    "benchmarks/datasets/miracl_fa_100_1000/corpus.jsonl": "2d0761e744d8950d886e477130e893ff89b29e8f66ffd05f3b039610d520bcdf",
+    "benchmarks/datasets/miracl_fa_100_1000/manifest.json": "b52bc0e7a029d9da202fb065d7aba0bb517559522a7f44ec298a48f6dc662b33"
+  },
+  "fixture_id_policy": "uuid5(NAMESPACE_URL, miracl-fa:<article-id>) or uuid5(NAMESPACE_URL, fa15-synthetic:<source_key>); never sent to the model",
+  "case_count": 15,
+  "category_counts": {
+    "complete": 3,
+    "partial": 3,
+    "insufficient": 2,
+    "conflict": 2,
+    "scope": 3,
+    "synthesis": 2
+  },
+  "reuse_notes": [
+    "FA15-001/014 intentionally reuse publication passages for extraction vs aggregation.",
+    "FA15-002/014 intentionally reuse the translation passage.",
+    "FA15-011/012 intentionally reuse policy passages for partial vs abstention scope checks."
+  ],
+  "source_policy": "Local MIRACL text is copied byte-for-byte at decoded-string level, including original orthography; synthetic fixtures explicitly marked. No external factual verification claimed."
+}

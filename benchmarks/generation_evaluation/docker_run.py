@@ -102,7 +102,10 @@ def docker_command(
     cpus=2,
     overrides=None,
     model=MODEL,
+    dataset='legacy12',
 ):
+    if dataset not in {'legacy12', 'fa15-v4'}:
+        raise ValueError('Unknown fixed-context dataset')
     if not allow_draft:
         raise ValueError(
             'Explicit --allow-draft required for this pilot dataset'
@@ -145,6 +148,10 @@ def docker_command(
         'benchmarks/generation_evaluation',
         'benchmarks/datasets/generation_evaluation',
     )
+
+    if dataset == 'fa15-v4':
+        paths += ('benchmarks/datasets/generation_evaluation_fa15_draft',
+                  'benchmarks/datasets/miracl_fa_100_1000')
 
     if any(not (root / path).exists() for path in paths):
         raise ValueError(
@@ -193,6 +200,8 @@ def docker_command(
         '--allow-draft',
     ]
 
+    if dataset != 'legacy12':
+        command += ['--dataset', dataset]
     return command
 
 
@@ -215,6 +224,7 @@ def main():
         required=True,
         help='Existing compatible RAG runtime image ID or tag',
     )
+    parser.add_argument('--dataset', choices=('legacy12', 'fa15-v4'), default='legacy12')
     parser.add_argument('--network', default=NETWORK)
     parser.add_argument('--allow-draft', action='store_true')
     parser.add_argument(
@@ -258,6 +268,7 @@ def main():
             cpus=args.cpus,
             overrides=overrides,
             model=args.model,
+            dataset=args.dataset,
         )
 
         if args.print_command:

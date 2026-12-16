@@ -1,8 +1,8 @@
 # Fixed-Context Generation Evaluation — pilot/draft
 
-The runner evaluates generation using predetermined, authorized evidence for all 12 cases in [the Generation Evaluation dataset](../datasets/generation_evaluation/README.md), independently of retrieval. It preserves the existing production system prompt, structured output, model options, citation validation, timeout and retry policies through `rag.generation` and `rag.grounded_generation`. It does not run QA retrieval or select different evidence. Oversized fixed contexts fail rather than being trimmed.
+The runner evaluates generation using fixed evidence from an explicitly selected dataset, independently of retrieval. `--dataset legacy12` selects the existing [12-case dataset](../datasets/generation_evaluation/README.md) (the backward-compatible default); `--dataset fa15-v4` selects the [15-case Persian V4 pilot](../datasets/generation_evaluation_fa15_draft/README.md). It preserves the existing production system prompt, structured output, model options, citation validation, timeout and retry policies through `rag.generation` and `rag.grounded_generation`. It does not run QA retrieval or select different evidence. Oversized fixed contexts fail rather than being trimmed.
 
-The pinned dataset is `generation-evaluation-v2-draft`, SHA-256 `11a69a0cac56e8444a6c856843415618f9fcd077648a536e96129989ee673c5b`. Its PDF text/page provenance is verified as documented, but semantic review is outstanding. Every execution requires explicit `--allow-draft`. Reports remain labeled **pilot/draft** even after an execution completes; neither the runner nor the launcher approves the dataset.
+The legacy pinned dataset is `generation-evaluation-v2-draft`, SHA-256 `11a69a0cac56e8444a6c856843415618f9fcd077648a536e96129989ee673c5b`. FA15 is admitted by its existing V4 loader and provenance manifest; its approval metadata is preserved unchanged. Both selections require `--allow-draft` and remain pilot/draft in outputs, regardless of external approval decisions. The legacy dataset’s PDF text/page provenance is verified as documented, but semantic review is outstanding. Every execution requires explicit `--allow-draft`. Reports remain labeled **pilot/draft** even after an execution completes; neither the runner nor the launcher approves the dataset.
 
 ## Prerequisites
 
@@ -128,3 +128,55 @@ Troubleshooting:
 - **Invalid dataset:** preserve the fixed cases/checksum and resolve the source issue; the runner does not repair or rewrite the dataset.
 
 For reproduction, preserve the full run directory, exact image ID, command and optional generation settings, repository working-tree revision, dataset hash and provisioned model identity. A model name alone does not attest immutable weights or eliminate nondeterminism.
+
+## Selecting and reproducing FA15 V4
+
+The following commands are instructions for a separately authorized run, **not offline validation commands**. Set `RAG_IMAGE` to an existing compatible runtime image ID; no build, pull, model download or migration is performed. From `/home/matin/repos/rag-qa`:
+
+```bash
+# Preview FA15 command only: no Docker calls or model requests.
+python3 -m benchmarks.generation_evaluation.docker_run \
+  --image "$RAG_IMAGE" --dataset fa15-v4 --allow-draft --print-command
+
+# Execute the 15-case controlled pilot against the existing isolated Ollama service.
+python3 -m benchmarks.generation_evaluation.docker_run \
+  --image "$RAG_IMAGE" --dataset fa15-v4 --allow-draft
+
+# Execute the preserved 12-case dataset instead.
+python3 -m benchmarks.generation_evaluation.docker_run \
+  --image "$RAG_IMAGE" --dataset legacy12 --allow-draft
+```
+
+FA15 mounts its own dataset and the local MIRACL corpus read-only for source admission. Neither selector imports Retrieval, connects to databases, validates live ACLs or alters indexes. Unknown selectors are rejected. Missing `--allow-draft` prevents provider creation. Existing result directories are never reused: each invocation gets a fresh `run-*` directory.
+
+For an already configured, isolated local environment with the existing runtime dependencies and Generation settings, the equivalent runner commands are:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python -m benchmarks.generation_evaluation.runner --dataset fa15-v4 --allow-draft
+PYTHONPATH=src:. .venv/bin/python -m benchmarks.generation_evaluation.runner --dataset legacy12 --allow-draft
+```
+
+The local runner consumes the existing `Settings` environment/default behavior; it does not install the launcher's isolated endpoint/configuration automatically. Prefer the launcher when reproducing its non-secret settings profile. `--generation-config` remains available on the launcher for explicit allowlisted settings; neither selector changes defaults or System Prompt.
+
+### Artifact contract
+
+- `dataset.json`: canonical, exact admitted dataset snapshot (including evaluator labels), **never model input**.
+- `report.json`: selector, dataset version/review state, dataset/sidecar/manifest checksums, FA15 source manifest, loader checksum, expected case inventory, runtime settings, prompt/schema/runtime code fingerprints and unchanged status-agreement metrics. No official benchmark score or automatic semantic correctness is assigned.
+- `cases/*.json`: per-case input hash, outcome, response, validation failures and every attempt's decoded structured output when available. Successful HTTP provider responses also retain bounded raw response bytes in `attempts[].raw_response.body_base64`, with `captured_sha256`, `capture_limit_bytes`, `stream_complete` and `truncated`. Decode with `base64.b64decode(...)`; malformed JSON is retained too. The cap is the existing `generation_max_response_bytes`, not a relaxed production limit. No request headers or non-model HTTP error bodies are stored. Fixture disclosure suppression applies to raw and decoded outputs.
+- `worksheet.json`: pending human rubric plus the selected dataset's references, facts, missing information and forbidden-claim expectations. These evaluator fields never enter provider messages.
+- `summary.md`: pilot/draft results and limitations. Completion means all cases executed successfully, not that answers were correct or human-approved.
+
+Raw capture tees the existing provider response stream without consuming ahead; production generation, timeout, retry, schema/citation validation and context limits remain unchanged. Interrupted or oversized responses may have partial raw captures. Arbitrary provider exception messages are not saved. Artifacts can contain model-generated content and should be reviewed as untrusted data.
+
+### Focused offline regression checks
+
+```bash
+PYTHONPATH=. .venv/bin/pytest -q \
+  tests/test_generation_evaluation_selection.py \
+  tests/test_generation_evaluation_runner.py \
+  tests/test_generation_evaluation_execution.py \
+  tests/test_generation_evaluation_docker.py \
+  tests/test_fa15_dataset.py
+```
+
+These tests use mock providers/transports and temporary artifact directories. Launcher tests construct commands and mock Docker; they do not execute Docker, inference or benchmarks. The older dataset's separate Confluence source-drift checks are outside these runner regression tests and are not silently repaired by selection.

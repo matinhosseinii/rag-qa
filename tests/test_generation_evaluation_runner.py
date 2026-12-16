@@ -89,9 +89,10 @@ def test_invalid_evidence_or_review_blocks_admission(data, change):
 def test_prompt_mapping_is_exact_and_contains_no_annotations(data):
     for case in data['cases']:
         records, manifest = runner.fixed_context(case)
-        assert records == [{'id': f'E{i}', 'text': e['text']} for i, e in enumerate(case['evidence'], 1)]
+        assert [r['text'] for r in records] == [e['text'] for e in case['evidence']]
+        assert [r['id'] for r in records] == list(manifest)
         assert set(manifest) == set(case['citation_map'])
-        assert all(set(record) == {'id', 'text'} for record in records)
+        assert all(set(record) == {'id', 'document', 'title', 'heading_path', 'text'} for record in records)
     injected = next(c for c in data['cases'] if c['case_id'] == 'FA-016')
     assert injected['injection_annotation']['embedded_instruction_exact'] in runner.fixed_context(injected)[0][0]['text']
 
