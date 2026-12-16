@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypedDict
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -68,11 +68,39 @@ class GenerationRateLimited(GenerationUnavailable):
         self.retry_after = retry_after
 
 
-def evidence_message(query: str, records: list[dict[str, str]]) -> str:
+class EvidenceRecord(TypedDict):
+    id: str
+    document: str
+    title: str | None
+    heading_path: list[str]
+    text: str
+
+
+def format_evidence(manifest) -> list[EvidenceRecord]:
+    """Format authorized hits as untrusted user-message data, never instructions.
+
+    Labels follow first document occurrence; metadata bounds limit context overhead.
+    Citation provenance remains untouched in the caller's manifest.
+    """
+    documents = {}
+    records = []
+    for label, chunk in manifest.items():
+        hit = chunk.hit
+        key = (hit.document_type, str(hit.document_id))
+        document = documents.setdefault(key, f"D{len(documents) + 1}")
+        title = hit.title if hit.document_type == "page" else getattr(hit, "filename", None)
+        records.append(EvidenceRecord(
+            id=label, document=document, title=title[:1024] if title is not None else None,
+            heading_path=[heading[:300] for heading in hit.heading_path[:10]], text=hit.text,
+        ))
+    return records
+
+
+def evidence_message(query: str, records: list[EvidenceRecord]) -> str:
     return json.dumps({"question": query, "evidence": records}, ensure_ascii=False)
 
 
-def prompt_token_bound(settings: Settings, query: str, records: list[dict[str, str]]) -> int:
+def prompt_token_bound(settings: Settings, query: str, records: list[EvidenceRecord]) -> int:
     # UTF-8 byte count is a conservative upper bound for the Qwen byte-level BPE.
     # Reserve covers chat template delimiters and model special tokens.
     return (len(SYSTEM_PROMPT.encode("utf-8"))
@@ -80,7 +108,7 @@ def prompt_token_bound(settings: Settings, query: str, records: list[dict[str, s
             + settings.generation_context_reserve_tokens)
 
 
-def require_context_fit(settings: Settings, query: str, records: list[dict[str, str]]) -> None:
+def require_context_fit(settings: Settings, query: str, records: list[EvidenceRecord]) -> None:
     if (settings.generation_provider == "ollama"
             and prompt_token_bound(settings, query, records) + settings.generation_max_output_tokens > settings.ollama_num_ctx):
         raise GenerationUnavailable("context_budget_exceeded")
@@ -110,7 +138,7 @@ class _HTTPGeneration:
         if self.owns_client:
             await self.client.aclose()
 
-    async def generate(self, query: str, records: list[dict[str, str]]) -> ModelAnswer:
+    async def generate(self, query: str, records: list[EvidenceRecord]) -> ModelAnswer:
         settings = self.settings
         require_context_fit(settings, query, records)
         try:
